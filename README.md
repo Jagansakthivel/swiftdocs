@@ -2,9 +2,9 @@
 
 **PDF and document tools that never leave your device.**
 
-[Open SwiftDocs](https://swiftdocs-theta.vercel.app/) · [Portfolio](https://jagansakthivel.github.io/#work)
+[Open SwiftDocs](https://swiftdocs-app.vercel.app/) · [Portfolio](https://jagansakthivel.github.io/#work)
 
-<a href="https://swiftdocs-theta.vercel.app/"><img src="https://raw.githubusercontent.com/Jagansakthivel/jagansakthivel.github.io/main/public/projects/swiftdocs-tools.png" alt="SwiftDocs tool directory" width="760"></a>
+<a href="https://swiftdocs-app.vercel.app/"><img src="https://raw.githubusercontent.com/Jagansakthivel/jagansakthivel.github.io/main/public/projects/swiftdocs-tools.png" alt="SwiftDocs tool directory" width="760"></a>
 
 I built SwiftDocs around a simple constraint: a routine document operation should not require uploading a private file. The app brings 15 utilities into a single browser-local workspace.
 
