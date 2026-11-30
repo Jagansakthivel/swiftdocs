@@ -4,7 +4,7 @@
 
 [Open SwiftDocs](https://swiftdocs-app.vercel.app/) · [Portfolio](https://jagansakthivel.github.io/#work)
 
-<a href="https://swiftdocs-app.vercel.app/"><img src="https://raw.githubusercontent.com/Jagansakthivel/jagansakthivel.github.io/main/public/projects/swiftdocs-tools.png" alt="SwiftDocs tool directory" width="760"></a>
+<a href="https://swiftdocs-app.vercel.app/"><img src="docs/screenshots/swiftdocs-tools.png" alt="SwiftDocs tool directory" width="760"></a>
 
 I built SwiftDocs around a simple constraint: a routine document operation should not require uploading a private file. The app brings 15 utilities into a single browser-local workspace.
 
@@ -17,7 +17,7 @@ I built SwiftDocs around a simple constraint: a routine document operation shoul
 
 ## A closer look
 
-<img src="https://raw.githubusercontent.com/Jagansakthivel/jagansakthivel.github.io/main/public/projects/swiftdocs-compressor.png" alt="PDF compressor workspace with preset controls" width="760">
+<img src="docs/screenshots/swiftdocs-compressor.png" alt="PDF compressor workspace with preset controls" width="760">
 
 **Try it:** open the live app, select Compress PDF, choose a non-sensitive sample file and compare the output sizes. The screenshots above are actual interface captures, not a simulated recording.
 
