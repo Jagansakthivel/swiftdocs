@@ -14,6 +14,9 @@ import SplitPdfStudio from "./components/tools/SplitPdfStudio";
 import ReorderPdfStudio from "./components/tools/ReorderPdfStudio";
 import DocxToPdfStudio from "./components/tools/DocxToPdfStudio";
 import PdfToImagesStudio from "./components/tools/PdfToImagesStudio";
+import PhotoCompressorStudio from "./components/tools/PhotoCompressorStudio";
+import ResizeConvertStudio from "./components/tools/ResizeConvertStudio";
+import BatchRenamerStudio from "./components/tools/BatchRenamerStudio";
 import FloatingDock from "./components/FloatingDock";
 import ToolDrawer from "./components/ToolDrawer";
 import CommandPalette from "./components/CommandPalette";
@@ -173,6 +176,9 @@ function StudioWorkspace() {
   const isReorderMode = activeToolId === "pdf-reorder" && isPdfActive;
   const isDocxMode = activeToolId === "docx-to-pdf";
   const isPdfToImagesMode = activeToolId === "pdf-to-images" && isPdfActive;
+  const isPhotoCompressMode = activeToolId === "photo-compress";
+  const isPhotoConvertMode = activeToolId === "photo-convert";
+  const isBatchRenameMode = activeToolId === "pdf-rename";
 
   const isPdfToolEmptyMode =
     !isPdfActive &&
@@ -187,7 +193,10 @@ function StudioWorkspace() {
     isSplitMode ||
     isReorderMode ||
     isDocxMode ||
-    isPdfToImagesMode;
+    isPdfToImagesMode ||
+    isPhotoCompressMode ||
+    isPhotoConvertMode ||
+    isBatchRenameMode;
 
   const showPdfCanvas =
     isPdfActive && (!activeToolId || isCompressStudioMode);
@@ -201,7 +210,10 @@ function StudioWorkspace() {
       isPdfToImagesMode ||
       (isImagesToPdfMode && stagedFiles.length > 0) ||
       (isMergeMode && stagedFiles.length > 0) ||
-      (isDocxMode && stagedFiles.length > 0));
+      (isDocxMode && stagedFiles.length > 0) ||
+      (isPhotoCompressMode && stagedFiles.length > 0) ||
+      (isPhotoConvertMode && stagedFiles.length > 0) ||
+      (isBatchRenameMode && stagedFiles.length > 0));
 
   return (
     <StagedFilesContext.Provider
@@ -274,6 +286,27 @@ function StudioWorkspace() {
           {/* T07: PDF to Images Spatial Studio */}
           {isPdfToImagesMode && (
             <PdfToImagesStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T06: Photo Compressor Spatial Studio */}
+          {isPhotoCompressMode && (
+            <PhotoCompressorStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T09: Resize & Convert Spatial Studio */}
+          {isPhotoConvertMode && (
+            <ResizeConvertStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T15: Batch File Renamer Spatial Studio */}
+          {isBatchRenameMode && (
+            <BatchRenamerStudio
               onCloseMobileSheet={() => setActiveToolId(null)}
             />
           )}
