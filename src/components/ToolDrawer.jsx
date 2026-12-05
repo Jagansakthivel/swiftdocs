@@ -7,6 +7,8 @@ import {
   LinkedinLogo,
   ArrowUpRight,
   CaretRight,
+  Sun,
+  Moon,
 } from "@phosphor-icons/react";
 import { TOOLS, TOOL_CATEGORIES, AUTHOR_LINKS } from "../data/tools";
 
@@ -15,6 +17,8 @@ export default function ToolDrawer({
   onClose,
   activeToolId,
   onSelectTool,
+  darkMode = false,
+  onToggleTheme,
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -196,8 +200,24 @@ export default function ToolDrawer({
                 </div>
               )}
 
-              {/* Mobile Developer Credits inside More Drawer */}
+              {/* Mobile Developer Credits & Theme Toggle inside More Drawer */}
               <div className="mt-4 border-t border-black/[0.08] pt-4 dark:border-[#2E2C29] md:hidden">
+                {onToggleTheme && (
+                  <button
+                    type="button"
+                    onClick={onToggleTheme}
+                    aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+                    className="mb-3 flex min-h-[44px] w-full items-center justify-between rounded-[8px] border border-black/[0.08] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#141413] transition-colors hover:border-black/[0.18] dark:border-[#2E2C29] dark:bg-[#232220] dark:text-[#F4F2ED]"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {darkMode ? <Sun size={15} weight="bold" /> : <Moon size={15} weight="bold" />}
+                      {darkMode ? "Light studio theme" : "Dark studio theme"}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#6E6B64] dark:text-[#8E8B84]">
+                      {darkMode ? "Dark" : "Light"}
+                    </span>
+                  </button>
+                )}
                 <div className="mb-2.5 flex items-center justify-between text-xs text-[#5C5A55] dark:text-[#A6A29A]">
                   <span>SwiftDocs Studio · Local processing</span>
                   <span>Built by Jagan</span>

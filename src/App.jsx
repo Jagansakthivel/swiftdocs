@@ -503,6 +503,8 @@ function StudioWorkspace() {
           onClose={() => setIsDrawerOpen(false)}
           activeToolId={activeToolId}
           onSelectTool={(id) => setActiveToolId(id)}
+          darkMode={darkMode}
+          onToggleTheme={() => setDarkMode((prev) => !prev)}
         />
 
         <CommandPalette

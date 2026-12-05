@@ -323,8 +323,8 @@ export default function UnlockPdfStudio({ onCloseMobileSheet }) {
 
             {usedRasterFallback && (
               <p className="text-[11px] leading-relaxed text-[#6E6B64] dark:text-[#8E8B84]">
-                AES-256 PDF was reconstructed as 2× raster pages; selectable
-                text/links were flattened.
+                Encrypted PDF was reconstructed as 2× raster pages; selectable
+                text, links, and forms are flattened in the unlocked copy.
               </p>
             )}
 

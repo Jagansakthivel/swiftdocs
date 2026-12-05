@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  FileText,
   Sun,
   Moon,
   Question,
@@ -11,6 +10,7 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react";
 import { AUTHOR_LINKS } from "../data/tools";
+import SwiftDocsLogo from "./SwiftDocsLogo";
 
 export default function StudioHeader({
   darkMode,
@@ -51,14 +51,10 @@ export default function StudioHeader({
       <button
         type="button"
         onClick={onGoHome}
-        className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-btn px-1 text-left transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal active:translate-y-[1px]"
+        aria-label="SwiftDocs Home"
+        className="group inline-flex min-h-[44px] items-center rounded-btn px-1 text-left transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal active:translate-y-[1px]"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-signal text-white">
-          <FileText size={16} weight="bold" />
-        </span>
-        <span className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-          SwiftDocs
-        </span>
+        <SwiftDocsLogo size={28} />
       </button>
 
       {/* Right: Borderless Local-only status, Theme toggle, ? Info trigger */}
