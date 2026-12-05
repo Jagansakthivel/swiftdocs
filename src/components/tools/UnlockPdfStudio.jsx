@@ -104,13 +104,13 @@ export default function UnlockPdfStudio({ onCloseMobileSheet }) {
       const totalPages = verifiedDoc.numPages;
 
       let outputBytes;
-      try {
+      if (!isEncrypted) {
         const pdfLibDoc = await PDFDocument.load(rawBytes.slice(0), {
-          password: password || undefined,
           ignoreEncryption: true,
         });
         outputBytes = await pdfLibDoc.save();
-      } catch {
+      } else {
+        // Reconstruct genuinely unencrypted pages from pdf.js verified document
         setUsedRasterFallback(true);
         const rebuiltPdf = await PDFDocument.create();
         const canvas = document.createElement("canvas");

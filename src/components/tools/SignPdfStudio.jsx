@@ -221,7 +221,12 @@ export default function SignPdfStudio({ onCloseMobileSheet }) {
     try {
       const arrayBuffer = await file.arrayBuffer();
       const pdfDoc = await PDFDocument.load(arrayBuffer);
-      const sigBytes = await fetch(sigDataUrl).then((r) => r.arrayBuffer());
+      const base64 = sigDataUrl.includes(",") ? sigDataUrl.split(",")[1] : sigDataUrl;
+      const binStr = atob(base64);
+      const sigBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        sigBytes[i] = binStr.charCodeAt(i);
+      }
       const embeddedSig = await pdfDoc.embedPng(sigBytes);
 
       const page = pdfDoc.getPage(Math.min(currentPage - 1, pdfDoc.getPageCount() - 1));
