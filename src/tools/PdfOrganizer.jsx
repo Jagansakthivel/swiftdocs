@@ -18,6 +18,7 @@ import {
   ArrowsDownUp,
 } from "@phosphor-icons/react";
 import Dropzone from "../components/Dropzone";
+import SessionChainBar from "../components/SessionChainBar";
 import { formatBytes } from "../utils/formatBytes";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -197,6 +198,7 @@ export default function PdfOrganizer() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [lastOutputFile, setLastOutputFile] = useState(null);
 
   useEffect(() => {
     return () => {
@@ -393,6 +395,9 @@ export default function PdfOrganizer() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
+      setLastOutputFile(
+        new File([blob], outName, { type: "application/pdf" })
+      );
       setSuccessMsg(
         `Saved "${outName}" (${pages.length} pages, ${formatBytes(blob.size)}).`
       );
@@ -560,19 +565,25 @@ export default function PdfOrganizer() {
       )}
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-sharp border border-emerald-600/40 bg-emerald-600/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-          <CheckCircle size={16} weight="regular" className="shrink-0" />
-          <span>{successMsg}</span>
+        <div className="rounded-btn border border-emerald-600/40 bg-emerald-600/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="flex items-center gap-2">
+            <CheckCircle size={16} weight="regular" className="shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <SessionChainBar
+            files={lastOutputFile ? [lastOutputFile] : []}
+            targets={["pdf-watermark", "pdf-compress", "pdf-protect"]}
+          />
         </div>
       )}
 
-      {/* 4. Desktop Footer CTA Strip */}
-      <div className="hidden justify-end border-t border-hairline pt-4 lg:flex">
+      {/* 4. Responsive Footer CTA Strip */}
+      <div className="flex justify-end border-t border-hairline pt-4">
         <button
           type="button"
           onClick={saveOrganizedPdf}
           disabled={isSaving || pages.length === 0}
-          className="inline-flex items-center gap-2 rounded-sharp bg-signal px-5 py-2.5 text-sm font-bold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] disabled:opacity-100 disabled:bg-hairline disabled:text-ink-muted disabled:cursor-not-allowed dark:text-canvas"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-btn bg-signal px-5 py-2.5 text-sm font-semibold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] disabled:opacity-100 disabled:bg-hairline disabled:text-ink-muted disabled:cursor-not-allowed sm:w-auto"
         >
           {isSaving ? (
             <>
@@ -585,24 +596,6 @@ export default function PdfOrganizer() {
               <span>Save Reordered PDF ({pages.length} pages)</span>
             </>
           )}
-        </button>
-      </div>
-
-      {/* 5. Mobile Sticky Bottom-Pinned Action Bar (< 1024px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-hairline bg-surface px-4 py-3 lg:hidden">
-        <div className="text-xs tabular-nums">
-          <p className="font-bold text-ink">{pages.length} pages ready</p>
-          <p className="text-ink-muted">Drag or tap arrows to reorder</p>
-        </div>
-
-        <button
-          type="button"
-          onClick={saveOrganizedPdf}
-          disabled={isSaving || pages.length === 0}
-          className="inline-flex items-center gap-2 rounded-sharp bg-signal px-4 py-2 text-xs font-bold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] disabled:opacity-100 disabled:bg-hairline disabled:text-ink-muted disabled:cursor-not-allowed dark:text-canvas"
-        >
-          <Download size={15} weight="regular" />
-          <span>{isSaving ? "Saving..." : "Save PDF"}</span>
         </button>
       </div>
     </div>

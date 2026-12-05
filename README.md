@@ -2,11 +2,11 @@
 
 **PDF and document tools that never leave your device.**
 
-[Open SwiftDocs](https://swiftdocs-app.vercel.app/) · [Portfolio](https://jagansakthivel.github.io/#work)
+[Open SwiftDocs](https://swiftdocs-theta.vercel.app/) · [Portfolio](https://jagansakthivel.github.io/#work)
 
-<a href="https://swiftdocs-app.vercel.app/"><img src="docs/screenshots/swiftdocs-tools.png" alt="SwiftDocs tool directory" width="760"></a>
+<a href="https://swiftdocs-theta.vercel.app/"><img src="docs/screenshots/swiftdocs-tools.png" alt="SwiftDocs Spatial Paper Studio" width="760"></a>
 
-I built SwiftDocs around a simple constraint: a routine document operation should not require uploading a private file. The app brings 15 utilities into a single browser-local workspace.
+I built SwiftDocs around a simple constraint: a routine document operation should not require uploading a private file. SwiftDocs V2 brings 15 local-first utilities into the **Spatial Paper Studio** workspace.
 
 | What matters | Implementation |
 | --- | --- |
@@ -30,16 +30,16 @@ I built SwiftDocs around a simple constraint: a routine document operation shoul
 | | **Split & Extract** | Extract specific page ranges or burst all pages into individual PDFs |
 | | **Reorder & Rotate** | Visual page grid to rearrange, rotate, or delete individual pages |
 | | **Sign PDF** | Draw or upload digital signatures and place them interactively |
-| | **Flatten & Scrub** | Rasterize pages to remove form fields, annotations, and hidden metadata |
-| | **Unlock PDF** | Strip owner and user passwords from unprotected viewable PDFs |
+| | **Flatten & Scrub** | Flatten interactive form fields and strip title/author/subject/creator metadata |
+| | **Unlock PDF** | Unlock password-protected PDFs (2× raster reconstruction for encrypted files) |
 | | **Protect PDF** | Encrypt PDFs with standard AES password protection |
 | | **Watermark & Numbers** | Stamp custom text watermarks and configurable page numbers |
-| | **Batch Rename PDF** | Rename multiple PDF documents with prefix, suffix, and counter rules |
-| **Converters** | **DOCX ↔ PDF** | Convert Word documents to PDF or extract clean text |
+| | **Batch File Renamer** | Rename multiple PDFs, images, or documents with prefix, suffix, and counter rules |
+| **Converters** | **DOCX ↔ PDF** | Convert Word documents to PDF or extract PDF text into DOCX |
 | | **Images to PDF** | Assemble JPG, PNG, or WebP images into a multi-page PDF |
 | | **PDF to Images** | Render PDF pages into high-resolution JPG or PNG downloads |
 | **Images & Batch** | **Photo Compressor** | Client-side image compression with resolution scaling |
-| | **Convert Photo** | Convert between PNG, JPEG, and WebP formats in batch |
+| | **Resize & Convert** | Resize with aspect-ratio lock and convert between PNG, JPEG, and WebP |
 
 ---
 

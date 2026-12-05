@@ -1,27 +1,32 @@
-import { useState, useEffect, useRef, createContext, useContext } from "react";
+import { useState, useEffect, createContext } from "react";
+import { ArrowLeft, FileText, X } from "@phosphor-icons/react";
 import {
-  FileArrowDown,
-  ImageSquare,
-  ArrowsMerge,
-  Scissors,
-  ListNumbers,
-  LockOpen,
-  LockKey,
-  Textbox,
-  ArrowsLeftRight,
-  Images,
-  FileImage,
-  Resize,
-  Stamp,
-  Signature,
-  TextAa,
-  MagnifyingGlass,
-  ArrowLeft,
-  TrayArrowUp,
-} from "@phosphor-icons/react";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import { useHotkeys } from "./hooks/useHotkeys";
+  DocumentSessionProvider,
+  useDocumentSession,
+} from "./context/DocumentSessionContext";
+import StudioHeader from "./components/StudioHeader";
+import EmptyStudio from "./components/EmptyStudio";
+import DocumentCanvas from "./components/DocumentCanvas";
+import CompressionInspector from "./components/CompressionInspector";
+import ImagesToPdfStudio from "./components/tools/ImagesToPdfStudio";
+import MergePdfStudio from "./components/tools/MergePdfStudio";
+import SplitPdfStudio from "./components/tools/SplitPdfStudio";
+import ReorderPdfStudio from "./components/tools/ReorderPdfStudio";
+import DocxToPdfStudio from "./components/tools/DocxToPdfStudio";
+import PdfToImagesStudio from "./components/tools/PdfToImagesStudio";
+import PhotoCompressorStudio from "./components/tools/PhotoCompressorStudio";
+import ResizeConvertStudio from "./components/tools/ResizeConvertStudio";
+import BatchRenamerStudio from "./components/tools/BatchRenamerStudio";
+import SignPdfStudio from "./components/tools/SignPdfStudio";
+import FlattenScrubStudio from "./components/tools/FlattenScrubStudio";
+import UnlockPdfStudio from "./components/tools/UnlockPdfStudio";
+import ProtectPdfStudio from "./components/tools/ProtectPdfStudio";
+import WatermarkPdfStudio from "./components/tools/WatermarkPdfStudio";
+import FloatingDock from "./components/FloatingDock";
+import ToolDrawer from "./components/ToolDrawer";
+import CommandPalette from "./components/CommandPalette";
+import { TOOLS } from "./data/tools";
+import { createSamplePdfFile } from "./utils/samplePdf";
 import { formatBytes } from "./utils/formatBytes";
 
 export const StagedFilesContext = createContext({
@@ -29,691 +34,496 @@ export const StagedFilesContext = createContext({
   clearStagedFiles: () => {},
 });
 
-function renderToolTitle(title) {
-  if (title === "DOCX ↔ PDF") {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span>DOCX</span>
-        <ArrowsLeftRight size={14} weight="bold" className="shrink-0 text-signal" />
-        <span>PDF</span>
-      </span>
-    );
-  }
-  return title;
-}
-import PdfCompressor from "./tools/PdfCompressor";
-import PhotoCompressor from "./tools/PhotoCompressor";
-import PdfMerger from "./tools/PdfMerger";
-import PdfSplitter from "./tools/PdfSplitter";
-import PdfOrganizer from "./tools/PdfOrganizer";
-import PdfSigner from "./tools/PdfSigner";
-import PdfFlattener from "./tools/PdfFlattener";
-import PdfUnlocker from "./tools/PdfUnlocker";
-import PdfProtector from "./tools/PdfProtector";
-import PdfRenamer from "./tools/PdfRenamer";
-import DocxToPdf from "./tools/DocxToPdf";
-import ImagesToPdf from "./tools/ImagesToPdf";
-import PdfToImages from "./tools/PdfToImages";
-import PhotoConverter from "./tools/PhotoConverter";
-import PdfWatermark from "./tools/PdfWatermark";
+function StudioWorkspace() {
+  const {
+    documents,
+    activeDocument,
+    stagedFiles,
+    pageMetadata,
+    setPageMetadata,
+    activeToolId,
+    setActiveToolId,
+    output,
+    setOutput,
+    processing,
+    setProcessing,
+    error,
+    notice,
+    ingestFiles,
+    chainOutputToTool,
+    resetSession,
+  } = useDocumentSession();
 
-const TOOLS = [
-  {
-    id: "pdf-compress",
-    title: "Compress PDF",
-    shortTitle: "Compress PDF",
-    category: "pdf",
-    description:
-      "Reduce heavy PDF file sizes with Light, Balanced, or Extreme presets while preserving text sharpness.",
-    icon: FileArrowDown,
-    component: PdfCompressor,
-  },
-  {
-    id: "pdf-merge",
-    title: "Merge PDF",
-    shortTitle: "Merge PDF",
-    category: "pdf",
-    description:
-      "Combine multiple PDF documents into one file and reorder individual pages visually.",
-    icon: ArrowsMerge,
-    component: PdfMerger,
-  },
-  {
-    id: "pdf-split",
-    title: "Split & Extract",
-    shortTitle: "Split & Extract",
-    category: "pdf",
-    description:
-      "Extract specific page ranges or burst every page into separate downloadable PDFs.",
-    icon: Scissors,
-    component: PdfSplitter,
-  },
-  {
-    id: "docx-to-pdf",
-    title: "DOCX ↔ PDF",
-    shortTitle: "DOCX ↔ PDF",
-    category: "convert",
-    description:
-      "Convert Word documents to clean A4 PDFs or pull editable text out of existing PDFs.",
-    icon: ArrowsLeftRight,
-    component: DocxToPdf,
-  },
-  {
-    id: "images-to-pdf",
-    title: "Images to PDF",
-    shortTitle: "Images to PDF",
-    category: "convert",
-    description:
-      "Assemble JPG, PNG, or WebP scans into a multi-page PDF with custom margins.",
-    icon: Images,
-    component: ImagesToPdf,
-  },
-  {
-    id: "photo-compress",
-    title: "Photo Compressor",
-    shortTitle: "Photo Compressor",
-    category: "image",
-    description:
-      "Shrink JPG, PNG, or WebP files by quality percentage or target an exact KB size limit.",
-    icon: ImageSquare,
-    component: PhotoCompressor,
-  },
-  {
-    id: "pdf-to-images",
-    title: "PDF to Images",
-    shortTitle: "PDF to Images",
-    category: "convert",
-    description:
-      "Render PDF pages into high-DPI JPG, PNG, or WebP images individually or as a ZIP.",
-    icon: FileImage,
-    component: PdfToImages,
-  },
-  {
-    id: "pdf-reorder",
-    title: "Reorder & Rotate PDF",
-    shortTitle: "Reorder Pages",
-    category: "pdf",
-    description:
-      "Drag and drop thumbnails to reorder, rotate, duplicate, or delete PDF pages visually.",
-    icon: ListNumbers,
-    component: PdfOrganizer,
-  },
-  {
-    id: "photo-convert",
-    title: "Resize & Convert",
-    shortTitle: "Resize & Convert",
-    category: "image",
-    description:
-      "Convert between WebP, PNG, and JPG or scale photos to exact pixel dimensions.",
-    icon: Resize,
-    component: PhotoConverter,
-  },
-  {
-    id: "pdf-sign",
-    title: "Sign PDF",
-    shortTitle: "Sign PDF",
-    category: "pdf",
-    description:
-      "Draw, type, or upload your signature and stamp it onto any page locally.",
-    icon: Signature,
-    component: PdfSigner,
-  },
-  {
-    id: "pdf-flatten",
-    title: "Flatten & Scrub PDF",
-    shortTitle: "Flatten & Scrub",
-    category: "pdf",
-    description:
-      "Lock fillable form fields permanently and strip hidden author metadata.",
-    icon: Stamp,
-    component: PdfFlattener,
-  },
-  {
-    id: "pdf-unlock",
-    title: "Unlock PDF",
-    shortTitle: "Unlock PDF",
-    category: "pdf",
-    description:
-      "Remove password protection and printing or copying restrictions from a PDF.",
-    icon: LockOpen,
-    component: PdfUnlocker,
-  },
-  {
-    id: "pdf-protect",
-    title: "Protect PDF",
-    shortTitle: "Protect PDF",
-    category: "pdf",
-    description:
-      "Encrypt a PDF with a password so it cannot be opened without authorization.",
-    icon: LockKey,
-    component: PdfProtector,
-  },
-  {
-    id: "pdf-watermark",
-    title: "Watermark & Page Numbers",
-    shortTitle: "Watermark & Pages",
-    category: "pdf",
-    description:
-      "Stamp diagonal text watermarks and automatic page numbers across every page of a PDF.",
-    icon: TextAa,
-    component: PdfWatermark,
-  },
-  {
-    id: "pdf-rename",
-    title: "Batch File Renamer",
-    shortTitle: "Batch Renamer",
-    category: "image",
-    description:
-      "Rename dozens of PDFs, docs, or images at once with custom prefixes and export as ZIP.",
-    icon: Textbox,
-    component: PdfRenamer,
-  },
-];
-
-const CATEGORIES = [
-  { id: "all", label: "All Tools", count: TOOLS.length },
-  { id: "pdf", label: "PDF Suite", count: TOOLS.filter((t) => t.category === "pdf").length },
-  { id: "convert", label: "Converters", count: TOOLS.filter((t) => t.category === "convert").length },
-  { id: "image", label: "Images & Batch", count: TOOLS.filter((t) => t.category === "image").length },
-];
-
-export default function App() {
-  const [activeToolId, setActiveToolId] = useState(() => {
-    const hashId = window.location.hash.replace(/^#/, "");
-    return TOOLS.some((t) => t.id === hashId) ? hashId : null;
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem("swiftdocs-theme");
+    if (saved) return saved === "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
   });
 
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [routedFileHint, setRoutedFileHint] = useState(null);
-  const [stagedFiles, setStagedFiles] = useState([]);
-  const quickInputRef = useRef(null);
-  const searchInputRef = useRef(null);
-
-  const stagedTotalSize = stagedFiles.reduce((sum, f) => sum + (f?.size || 0), 0);
-
-  const openTool = (id, keepFiles = false) => {
-    if (!keepFiles) {
-      setStagedFiles([]);
-      setRoutedFileHint(null);
-    }
-    setActiveToolId(id);
-    if (id) {
-      window.history.pushState(null, "", `#${id}`);
-    } else {
-      window.history.pushState(null, "", window.location.pathname);
-    }
-  };
+  const [isDraggingGlobal, setIsDraggingGlobal] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [selectedPage, setSelectedPage] = useState(1);
+  const [viewMode, setViewMode] = useState("pages"); // "pages" | "loupe"
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const hashId = window.location.hash.replace(/^#/, "");
-      setActiveToolId(TOOLS.some((t) => t.id === hashId) ? hashId : null);
-    };
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // Global Cmd+K / Ctrl+K shortcut to focus tool search
+  // Reset selected page & loupe mode when active document changes
   useEffect(() => {
-    const handleCmdK = (e) => {
+    setSelectedPage(1);
+    setViewMode("pages");
+  }, [activeDocument?.id]);
+
+  // Sync theme class & persistence
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add("dark");
+      localStorage.setItem("swiftdocs-theme", "dark");
+    } else {
+      root.classList.remove("dark");
+      localStorage.setItem("swiftdocs-theme", "light");
+    }
+  }, [darkMode]);
+
+  // Global Ctrl/Cmd+K command palette
+  useEffect(() => {
+    const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (activeToolId) {
-          openTool(null);
-          setTimeout(() => searchInputRef.current?.focus(), 40);
-        } else {
-          searchInputRef.current?.focus();
-        }
+        setIsPaletteOpen((prev) => !prev);
       }
     };
-    window.addEventListener("keydown", handleCmdK);
-    return () => window.removeEventListener("keydown", handleCmdK);
-  }, [activeToolId]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
-  useHotkeys({
-    onEscape: () => {
-      if (searchQuery) setSearchQuery("");
-      else if (activeToolId) openTool(null);
-      else if (routedFileHint) setRoutedFileHint(null);
-    },
-  });
-
-  const handleQuickFiles = (fileList) => {
-    const files = Array.from(fileList || []);
-    if (files.length === 0) return;
-    setStagedFiles(files);
-
-    const first = files[0].name.toLowerCase();
-    if (first.endsWith(".docx")) {
-      setRoutedFileHint(null);
-      openTool("docx-to-pdf", true);
-      return;
-    }
-
-    if (
-      first.endsWith(".jpg") ||
-      first.endsWith(".jpeg") ||
-      first.endsWith(".png") ||
-      first.endsWith(".webp")
-    ) {
-      if (files.length > 1) {
-        setRoutedFileHint(null);
-        openTool("images-to-pdf", true);
-      } else {
-        setRoutedFileHint({
-          label: files[0].name,
-          tools: ["photo-compress", "photo-convert", "images-to-pdf"],
-        });
+  // Global Ctrl/Cmd+V file paste
+  useEffect(() => {
+    const onPaste = (e) => {
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
       }
-      return;
-    }
-
-    if (first.endsWith(".pdf")) {
-      if (files.length > 1) {
-        setRoutedFileHint(null);
-        openTool("pdf-merge", true);
-      } else {
-        setRoutedFileHint({
-          label: files[0].name,
-          tools: [
-            "pdf-compress",
-            "pdf-merge",
-            "pdf-split",
-            "pdf-reorder",
-            "pdf-sign",
-            "pdf-flatten",
-            "pdf-unlock",
-            "pdf-protect",
-            "pdf-to-images",
-            "pdf-watermark",
-          ],
-        });
+      const files = e.clipboardData?.files;
+      if (files && files.length > 0) {
+        e.preventDefault();
+        ingestFiles(files);
       }
-      return;
-    }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [ingestFiles]);
 
-    setRoutedFileHint(null);
-    openTool("pdf-rename", true);
+  // Global drag-and-drop
+  useEffect(() => {
+    let dragDepth = 0;
+    const onDragEnter = (e) => {
+      e.preventDefault();
+      dragDepth += 1;
+      setIsDraggingGlobal(true);
+    };
+    const onDragOver = (e) => {
+      e.preventDefault();
+    };
+    const onDragLeave = (e) => {
+      e.preventDefault();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) setIsDraggingGlobal(false);
+    };
+    const onDrop = (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      setIsDraggingGlobal(false);
+      if (e.dataTransfer?.files?.length) {
+        ingestFiles(e.dataTransfer.files);
+      }
+    };
+
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [ingestFiles]);
+
+  const handleTrySample = async () => {
+    const sample = await createSamplePdfFile();
+    ingestFiles([sample]);
   };
 
-  const filteredTools = TOOLS.filter((tool) => {
-    const matchesCat =
-      selectedCategory === "all" || tool.category === selectedCategory;
-    const q = searchQuery.trim().toLowerCase();
-    const matchesText =
-      !q ||
-      tool.title.toLowerCase().includes(q) ||
-      tool.description.toLowerCase().includes(q);
-    return matchesCat && matchesText;
-  });
+  const selectedTool = TOOLS.find((t) => t.id === activeToolId) || null;
+  const ActiveToolComponent = selectedTool?.component || null;
 
-  const selectedTool = TOOLS.find((t) => t.id === activeToolId);
-  const ActiveToolComponent = selectedTool?.component;
+  const isPdfActive = activeDocument?.ext === "pdf";
+  const isCompressStudioMode =
+    activeToolId === "pdf-compress" && isPdfActive;
+  const isImagesToPdfMode = activeToolId === "images-to-pdf";
+  const isMergeMode = activeToolId === "pdf-merge";
+  const isSplitMode = activeToolId === "pdf-split" && isPdfActive;
+  const isReorderMode = activeToolId === "pdf-reorder" && isPdfActive;
+  const isDocxMode = activeToolId === "docx-to-pdf";
+  const isPdfToImagesMode = activeToolId === "pdf-to-images" && isPdfActive;
+  const isPhotoCompressMode = activeToolId === "photo-compress";
+  const isPhotoConvertMode = activeToolId === "photo-convert";
+  const isBatchRenameMode = activeToolId === "pdf-rename";
+  const isSignMode = activeToolId === "pdf-sign" && isPdfActive;
+  const isFlattenMode = activeToolId === "pdf-flatten" && isPdfActive;
+  const isUnlockMode = activeToolId === "pdf-unlock" && isPdfActive;
+  const isProtectMode = activeToolId === "pdf-protect" && isPdfActive;
+  const isWatermarkMode = activeToolId === "pdf-watermark" && isPdfActive;
+
+  const isPdfToolEmptyMode =
+    !isPdfActive &&
+    [
+      "pdf-compress",
+      "pdf-split",
+      "pdf-reorder",
+      "pdf-to-images",
+      "pdf-sign",
+      "pdf-flatten",
+      "pdf-unlock",
+      "pdf-protect",
+      "pdf-watermark",
+    ].includes(activeToolId);
+
+  const isMigratedStudioMode =
+    isCompressStudioMode ||
+    isImagesToPdfMode ||
+    isMergeMode ||
+    isSplitMode ||
+    isReorderMode ||
+    isDocxMode ||
+    isPdfToImagesMode ||
+    isPhotoCompressMode ||
+    isPhotoConvertMode ||
+    isBatchRenameMode ||
+    isSignMode ||
+    isFlattenMode ||
+    isUnlockMode ||
+    isProtectMode ||
+    isWatermarkMode;
+
+  const showPdfCanvas =
+    isPdfActive && (!activeToolId || isCompressStudioMode);
+
+  // Slide floating dock down when mobile contextual sheet is open
+  const hideDockForMobileSheet =
+    isMobile &&
+    (isCompressStudioMode ||
+      isSplitMode ||
+      isReorderMode ||
+      isPdfToImagesMode ||
+      isSignMode ||
+      isFlattenMode ||
+      isUnlockMode ||
+      isProtectMode ||
+      isWatermarkMode ||
+      (isImagesToPdfMode && stagedFiles.length > 0) ||
+      (isMergeMode && stagedFiles.length > 0) ||
+      (isDocxMode && stagedFiles.length > 0) ||
+      (isPhotoCompressMode && stagedFiles.length > 0) ||
+      (isPhotoConvertMode && stagedFiles.length > 0) ||
+      (isBatchRenameMode && stagedFiles.length > 0));
 
   return (
     <StagedFilesContext.Provider
       value={{
         stagedFiles,
-        clearStagedFiles: () => setStagedFiles([]),
+        clearStagedFiles: () => {},
       }}
     >
-      <div className="relative flex min-h-screen flex-col bg-canvas text-ink transition-colors duration-150 selection:bg-signal selection:text-white">
-      {/* Fixed 1.5% Matte Paper Grain Overlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-50 opacity-[0.015]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-        }}
-      />
+      <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-desk text-ink transition-colors duration-150">
+        <StudioHeader
+          darkMode={darkMode}
+          onToggleTheme={() => setDarkMode((d) => !d)}
+          onGoHome={() => resetSession()}
+          onOpenCommandPalette={() => setIsPaletteOpen(true)}
+        />
 
-      <Navbar
-        onGoHome={() => {
-          openTool(null);
-          setSearchQuery("");
-          setRoutedFileHint(null);
-        }}
-      />
-
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:py-12">
-        {!selectedTool ? (
-          <>
-            {/* Editorial Print-Specimen Hero & Recessed Dropzone */}
-            <section className="mb-10">
-              <div className="mb-6 max-w-2xl">
-                <h1 className="mb-2.5 text-3xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">
-                  PDF & document tools that never leave your device.
-                </h1>
-                <p className="text-sm leading-normal text-ink-muted sm:text-base">
-                  Drop a file below to auto-detect actions, or choose a specific tool from the grid.
-                </p>
-              </div>
-
-              {/* Physically Recessed Quick-Drop Mat */}
-              <div
-                onClick={() => quickInputRef.current?.click()}
-                onDragEnter={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  handleQuickFiles(e.dataTransfer.files);
-                }}
-                className={`mat-recessed block cursor-pointer rounded-sharp border border-dashed p-5 transition-colors duration-100 sm:p-7 ${
-                  isDragging
-                    ? "border-signal bg-signal/5"
-                    : "border-paper-ink/30 dark:border-carbon-ink/25 hover:border-paper-accent dark:hover:border-carbon-accent"
-                }`}
-              >
-                <input
-                  ref={quickInputRef}
-                  type="file"
-                  multiple
-                  onChange={(e) => {
-                    handleQuickFiles(e.target.files);
-                    e.target.value = "";
-                  }}
-                  className="hidden"
-                />
-
-                <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sharp border border-hairline bg-surface text-signal">
-                      <TrayArrowUp size={24} weight="regular" />
-                    </div>
-                    {routedFileHint ? (
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="min-w-0 max-w-full truncate text-sm font-bold text-ink sm:max-w-md md:max-w-lg">
-                            {routedFileHint.label}
-                          </p>
-                          {stagedTotalSize > 0 && (
-                            <span className="shrink-0 rounded-sharp border border-hairline bg-mat px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-ink-muted">
-                              {formatBytes(stagedTotalSize)}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 text-xs text-ink-muted">
-                          Ready in browser memory · Choose an action below
-                        </p>
-                      </div>
-                    ) : (
-                      <div>
-                        <p className="text-sm font-bold text-ink">
-                          Quick-Drop: Drop any PDF, Word doc, or image
-                        </p>
-                        <p className="mt-0.5 text-xs text-ink-muted">
-                          Auto-detects compatible tools · Zero server uploads
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <span className="w-full shrink-0 rounded-sharp bg-signal px-4 py-2 text-center text-sm font-bold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] sm:w-auto dark:text-canvas">
-                    Select Files
-                  </span>
-                </div>
-
-                {routedFileHint && (
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-5 flex flex-wrap items-center gap-2 border-t border-hairline pt-4"
-                  >
-                    <span className="mr-1 text-xs font-medium text-ink-muted">
-                      Open with:
-                    </span>
-                    {routedFileHint.tools.map((id) => {
-                      const tool = TOOLS.find((t) => t.id === id);
-                      if (!tool) return null;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => openTool(id, true)}
-                          className="inline-flex items-center gap-1.5 rounded-sharp border border-hairline bg-canvas px-2.5 py-1 text-xs font-bold text-ink transition-all duration-100 ease-out hover:border-signal hover:text-signal active:translate-y-[1px]"
-                        >
-                          {renderToolTitle(tool.title)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* Architectural Section Rule + Underline Category Tabs + Search Input */}
-            <section className="mb-6">
-              <div className="mb-4 flex items-center justify-between border-b border-hairline pb-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-1.5 w-1.5 bg-signal" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                    Tool Directory
-                  </span>
-                </div>
-                <span className="font-mono text-xs tabular-nums text-ink-muted">
-                  {filteredTools.length} / {TOOLS.length}
-                </span>
-              </div>
-
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                {/* Horizontally Scrollable Underline Category Tabs (scrollbar hidden) */}
-                <div className="no-scrollbar flex items-center gap-5 overflow-x-auto whitespace-nowrap border-b border-hairline sm:border-b-0">
-                  {CATEGORIES.map((cat) => {
-                    const isActive = selectedCategory === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => setSelectedCategory(cat.id)}
-                        className={`inline-flex items-baseline gap-1.5 border-b-2 pb-1.5 text-sm transition-all duration-100 ease-out active:translate-y-[1px] ${
-                          isActive
-                            ? "border-paper-accent dark:border-carbon-accent font-bold text-ink"
-                            : "border-transparent font-medium text-ink-muted hover:text-ink"
-                        }`}
-                      >
-                        <span>{cat.label}</span>
-                        <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                          {cat.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Search Input with Dynamic ⌘K → ESC <kbd> Badge */}
-                <div className="relative w-full sm:w-64">
-                  <MagnifyingGlass
-                    size={15}
-                    weight="regular"
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
-                  />
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onFocus={() => setIsSearchFocused(true)}
-                    onBlur={() => setIsSearchFocused(false)}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter tools..."
-                    className="w-full rounded-sharp border border-hairline bg-surface py-1.5 pl-8 pr-14 text-xs text-ink placeholder:text-ink-muted focus:border-signal focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => {
-                      if (searchQuery) {
-                        setSearchQuery("");
-                      } else if (isSearchFocused) {
-                        searchInputRef.current?.blur();
-                      } else {
-                        searchInputRef.current?.focus();
-                      }
-                    }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2"
-                  >
-                    <kbd
-                      className={`inline-flex items-center rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider transition-all duration-150 ${
-                        isSearchFocused || searchQuery
-                          ? "border-signal/40 bg-signal/10 text-signal"
-                          : "border-hairline bg-mat text-ink-muted"
-                      }`}
-                    >
-                      {isSearchFocused || searchQuery ? "ESC" : "⌘K"}
-                    </kbd>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            {/* Swiss Joined 1px Ledger Grid */}
-            {filteredTools.length > 0 ? (
-              <div className="overflow-hidden rounded-sharp border border-hairline bg-hairline">
-                <div className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredTools.map((tool) => {
-                    const Icon = tool.icon;
-                    return (
-                      <button
-                        key={tool.id}
-                        type="button"
-                        onClick={() => openTool(tool.id)}
-                        className="group relative flex flex-col justify-between bg-surface p-5 text-left transition-all duration-150 ease-out hover:z-10 hover:-translate-y-[2px] hover:bg-canvas hover:ring-1 hover:ring-[#D6D3CD] dark:hover:ring-[#3A3835] active:translate-y-0"
-                      >
-                        <div>
-                          <div className="mb-3.5 flex items-center justify-between">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-sharp border border-hairline bg-canvas text-signal transition-colors duration-150 group-hover:border-signal/40">
-                              <Icon size={20} weight="regular" className="h-5 w-5 shrink-0" />
-                            </div>
-
-                            <span
-                              aria-hidden="true"
-                              className="font-mono text-xs text-ink-muted opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal group-hover:opacity-100"
-                            >
-                              ↗
-                            </span>
-                          </div>
-
-                          <h3 className="text-base font-bold tracking-[-0.01em] text-ink transition-colors duration-150 group-hover:text-signal">
-                            {renderToolTitle(tool.title)}
-                          </h3>
-
-                          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                            {tool.description}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-sharp border border-hairline bg-surface py-14 text-center">
-                <p className="text-sm font-bold">
-                  No tools match "{searchQuery}"
-                </p>
-                <button
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedCategory("all");
-                  }}
-                  className="mt-2 text-xs font-bold text-signal underline transition-all duration-100 ease-out active:translate-y-[1px]"
-                >
-                  Show all tools
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          /* 2-Column Active Tool Workspace (min-w-0 prevents horizontal grid blowout) */
-          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[210px_minmax(0,1fr)]">
-            <aside className="min-w-0 space-y-2">
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => openTool(null)}
-                  className="flex shrink-0 items-center gap-2 rounded-sharp border border-hairline bg-surface px-3 py-2 text-xs font-bold text-ink transition-all duration-100 ease-out hover:bg-mat active:translate-y-[1px] lg:w-full"
-                >
-                  <ArrowLeft size={14} weight="regular" />
-                  <span>All Tools</span>
-                </button>
-
-                {/* Mobile/Tablet Compact Tool Dropdown (< 1024px) */}
-                <select
-                  value={activeToolId}
-                  onChange={(e) => openTool(e.target.value)}
-                  aria-label="Switch tool"
-                  className="min-w-0 flex-1 rounded-sharp border border-hairline bg-surface px-3 py-2 text-xs font-bold text-ink focus:border-signal focus:outline-none lg:hidden"
-                >
-                  {TOOLS.map((tool) => (
-                    <option key={tool.id} value={tool.id}>
-                      {tool.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Desktop Vertical Sidebar Rail (>= 1024px) */}
-              <div className="hidden flex-col gap-1 lg:flex">
-                {TOOLS.map((tool) => {
-                  const Icon = tool.icon;
-                  const active = tool.id === activeToolId;
-                  return (
-                    <button
-                      key={tool.id}
-                      onClick={() => openTool(tool.id)}
-                      className={`flex items-center gap-2.5 rounded-sharp px-3 py-2 text-left text-xs transition-all duration-100 ease-out active:translate-y-[1px] ${
-                        active
-                          ? "bg-ink font-bold text-surface"
-                          : "font-medium text-ink-muted hover:bg-surface hover:text-ink"
-                      }`}
-                    >
-                      <Icon
-                        size={16}
-                        weight={active ? "bold" : "regular"}
-                        className="shrink-0"
-                      />
-                      <span className="truncate">{tool.shortTitle}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </aside>
-
-            <section className="min-w-0 rounded-sharp border border-hairline bg-surface p-4 sm:p-7">
-              <div className="mb-6 border-b border-hairline pb-5">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-1.5 w-1.5 shrink-0 bg-signal" />
-                  <h2 className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">
-                    {selectedTool.title}
-                  </h2>
-                </div>
-                <p className="mt-1 text-sm text-ink-muted">
-                  {selectedTool.description}
-                </p>
-              </div>
-
-              <ActiveToolComponent
-                initialFiles={stagedFiles}
-                onConsumeInitialFiles={() => setStagedFiles([])}
-              />
-            </section>
+        {notice && (
+          <div className="mx-auto mb-2 max-w-xl rounded-chip border border-hairline bg-floating px-3.5 py-2 text-xs text-ink-secondary shadow-sm">
+            {notice}
           </div>
         )}
-      </main>
 
-      {/* Minimalist Swiss Colophon Footer */}
-      <Footer />
-    </div>
+        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          {/* Empty Studio (F1 / M1) — also handles PDF-only studio tools when no PDF is loaded yet */}
+          {((!selectedTool && !activeDocument) || isPdfToolEmptyMode) && (
+            <EmptyStudio
+              isDraggingGlobal={isDraggingGlobal}
+              error={error}
+              onFilesSelected={(files) =>
+                ingestFiles(files, { autoRoute: !isPdfToolEmptyMode })
+              }
+            />
+          )}
+
+          {/* T05: Images to PDF Spatial Studio */}
+          {isImagesToPdfMode && (
+            <ImagesToPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T02: Merge PDF Spatial Studio */}
+          {isMergeMode && (
+            <MergePdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T03: Split & Extract Spatial Studio */}
+          {isSplitMode && (
+            <SplitPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T08: Reorder & Rotate Spatial Studio */}
+          {isReorderMode && (
+            <ReorderPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T04: DOCX <-> PDF Spatial Studio */}
+          {isDocxMode && (
+            <DocxToPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T07: PDF to Images Spatial Studio */}
+          {isPdfToImagesMode && (
+            <PdfToImagesStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T06: Photo Compressor Spatial Studio */}
+          {isPhotoCompressMode && (
+            <PhotoCompressorStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T09: Resize & Convert Spatial Studio */}
+          {isPhotoConvertMode && (
+            <ResizeConvertStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T15: Batch File Renamer Spatial Studio */}
+          {isBatchRenameMode && (
+            <BatchRenamerStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T10: Sign PDF Spatial Studio */}
+          {isSignMode && (
+            <SignPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T11: Flatten & Scrub Spatial Studio */}
+          {isFlattenMode && (
+            <FlattenScrubStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T12: Unlock PDF Spatial Studio */}
+          {isUnlockMode && (
+            <UnlockPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T13: Protect PDF Spatial Studio */}
+          {isProtectMode && (
+            <ProtectPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T14: Watermark & Page Numbers Spatial Studio */}
+          {isWatermarkMode && (
+            <WatermarkPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* Spatial Document Canvas (F2 / F3 / M2 / M3 / M4) */}
+          {showPdfCanvas && (
+            <>
+              <DocumentCanvas
+                file={activeDocument.file}
+                output={output}
+                viewMode={isCompressStudioMode ? viewMode : "pages"}
+                selectedPage={selectedPage}
+                onSelectPage={setSelectedPage}
+                onPageCountLoaded={(count) =>
+                  setPageMetadata((prev) =>
+                    prev.pageCount === count ? prev : { ...prev, pageCount: count }
+                  )
+                }
+                hasInspector={isCompressStudioMode}
+                onCloseDocument={resetSession}
+              />
+
+              {isCompressStudioMode && (
+                <CompressionInspector
+                  file={activeDocument.file}
+                  pageCount={pageMetadata.pageCount}
+                  output={output}
+                  setOutput={setOutput}
+                  processing={processing}
+                  setProcessing={setProcessing}
+                  viewMode={viewMode}
+                  setViewMode={setViewMode}
+                  onChainToTool={(targetId) => chainOutputToTool(targetId)}
+                  onCloseInspector={() => {
+                    setViewMode("pages");
+                    setActiveToolId(null);
+                  }}
+                />
+              )}
+            </>
+          )}
+
+          {/* Non-PDF loaded in neutral state */}
+          {!selectedTool && activeDocument && !isPdfActive && (
+            <div className="flex flex-1 flex-col items-center justify-center px-4 pb-24">
+              <div className="w-full max-w-md rounded-inspector border border-hairline bg-floating p-6 shadow-floating">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-btn bg-chip text-signal">
+                      <FileText size={20} weight="regular" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="truncate text-sm font-semibold text-ink">
+                        {activeDocument.name}
+                      </h2>
+                      <p className="font-mono text-xs tabular-nums text-ink-secondary">
+                        {formatBytes(activeDocument.size)} · {documents.length} file
+                        {documents.length > 1 ? "s" : ""} in session
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetSession}
+                    aria-label="Close document"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-chip hover:text-ink"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <p className="mt-4 text-xs text-ink-secondary">
+                  Select a compatible tool from the floating dock below or press{" "}
+                  <kbd className="rounded bg-chip px-1.5 py-0.5 font-mono text-[10px]">
+                    ⌘K
+                  </kbd>
+                  .
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Remaining Utilities (Batches 3-4) */}
+          {selectedTool &&
+            ActiveToolComponent &&
+            !isMigratedStudioMode &&
+            !isPdfToolEmptyMode && (
+            <div className="flex-1 overflow-y-auto px-4 pb-28 pt-2 sm:px-6">
+              <div className="mx-auto w-full max-w-5xl">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveToolId(null)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-chip border border-hairline bg-floating px-3 text-xs font-medium text-ink-secondary shadow-sm transition-colors hover:text-ink"
+                  >
+                    <ArrowLeft size={14} weight="bold" />
+                    <span>Studio Desk</span>
+                  </button>
+
+                  {activeDocument && (
+                    <span className="truncate font-mono text-xs tabular-nums text-ink-secondary">
+                      {activeDocument.name} ({formatBytes(activeDocument.size)})
+                    </span>
+                  )}
+                </div>
+
+                <div className="rounded-inspector border border-hairline bg-floating p-5 shadow-paper sm:p-7">
+                  <div className="mb-5 border-b border-hairline pb-4">
+                    <h1 className="text-lg font-semibold tracking-tight text-ink sm:text-xl">
+                      {selectedTool.title}
+                    </h1>
+                    <p className="mt-1 text-xs text-ink-secondary sm:text-sm">
+                      {selectedTool.description}
+                    </p>
+                  </div>
+                  <ActiveToolComponent />
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+
+        <FloatingDock
+          activeToolId={activeToolId}
+          onSelectTool={(id) => setActiveToolId(id)}
+          onOpenMore={() => setIsDrawerOpen(true)}
+          hidden={hideDockForMobileSheet}
+        />
+
+        <ToolDrawer
+          open={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          activeToolId={activeToolId}
+          onSelectTool={(id) => setActiveToolId(id)}
+          darkMode={darkMode}
+          onToggleTheme={() => setDarkMode((prev) => !prev)}
+        />
+
+        <CommandPalette
+          open={isPaletteOpen}
+          onClose={() => setIsPaletteOpen(false)}
+          onSelectTool={(id) => setActiveToolId(id)}
+          onToggleTheme={() => setDarkMode((d) => !d)}
+          onTrySample={handleTrySample}
+          darkMode={darkMode}
+        />
+      </div>
     </StagedFilesContext.Provider>
+  );
+}
+
+export default function App() {
+  return (
+    <DocumentSessionProvider>
+      <StudioWorkspace />
+    </DocumentSessionProvider>
   );
 }

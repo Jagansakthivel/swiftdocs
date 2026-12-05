@@ -12,6 +12,7 @@ import {
   Image,
 } from "@phosphor-icons/react";
 import Dropzone from "../components/Dropzone";
+import SessionChainBar from "../components/SessionChainBar";
 import { formatBytes } from "../utils/formatBytes";
 
 export default function PhotoConverter() {
@@ -533,6 +534,20 @@ export default function PhotoConverter() {
           )}
         </div>
       </div>
+
+      {items.some((it) => it.outputBlob) && (
+        <SessionChainBar
+          files={items
+            .filter((it) => it.outputBlob)
+            .map(
+              (it) =>
+                new File([it.outputBlob], it.outputName, {
+                  type: it.outputBlob.type || targetFormat,
+                })
+            )}
+          targets={["images-to-pdf", "photo-compress"]}
+        />
+      )}
     </div>
   );
 }

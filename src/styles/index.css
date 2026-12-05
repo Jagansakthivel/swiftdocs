@@ -5,11 +5,27 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    font-family: "Ubuntu", system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
   }
+
+  body {
+    font-family: "PP Neue Montreal", "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-desk);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer utilities {
@@ -24,24 +40,6 @@
   }
   .border-hairline {
     border-color: var(--border-hairline);
-  }
-  .border-paper-border {
-    border-color: var(--border-hairline);
-  }
-  .bg-paper-canvas {
-    background-color: var(--bg-canvas);
-  }
-  .bg-paper-mat {
-    background-color: var(--bg-mat);
-  }
-  .bg-paper-surface {
-    background-color: var(--bg-surface);
-  }
-  .bg-paper-border {
-    background-color: var(--border-hairline);
-  }
-  .text-paper-muted {
-    color: var(--text-muted);
   }
   .text-ink {
     color: var(--text-primary);
@@ -59,7 +57,7 @@
     border-color: var(--accent-signal);
   }
   .rounded-sharp {
-    border-radius: 4px;
+    border-radius: 10px;
   }
 }
 
