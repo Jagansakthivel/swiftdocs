@@ -17,6 +17,11 @@ import PdfToImagesStudio from "./components/tools/PdfToImagesStudio";
 import PhotoCompressorStudio from "./components/tools/PhotoCompressorStudio";
 import ResizeConvertStudio from "./components/tools/ResizeConvertStudio";
 import BatchRenamerStudio from "./components/tools/BatchRenamerStudio";
+import SignPdfStudio from "./components/tools/SignPdfStudio";
+import FlattenScrubStudio from "./components/tools/FlattenScrubStudio";
+import UnlockPdfStudio from "./components/tools/UnlockPdfStudio";
+import ProtectPdfStudio from "./components/tools/ProtectPdfStudio";
+import WatermarkPdfStudio from "./components/tools/WatermarkPdfStudio";
 import FloatingDock from "./components/FloatingDock";
 import ToolDrawer from "./components/ToolDrawer";
 import CommandPalette from "./components/CommandPalette";
@@ -179,12 +184,25 @@ function StudioWorkspace() {
   const isPhotoCompressMode = activeToolId === "photo-compress";
   const isPhotoConvertMode = activeToolId === "photo-convert";
   const isBatchRenameMode = activeToolId === "pdf-rename";
+  const isSignMode = activeToolId === "pdf-sign" && isPdfActive;
+  const isFlattenMode = activeToolId === "pdf-flatten" && isPdfActive;
+  const isUnlockMode = activeToolId === "pdf-unlock" && isPdfActive;
+  const isProtectMode = activeToolId === "pdf-protect" && isPdfActive;
+  const isWatermarkMode = activeToolId === "pdf-watermark" && isPdfActive;
 
   const isPdfToolEmptyMode =
     !isPdfActive &&
-    ["pdf-compress", "pdf-split", "pdf-reorder", "pdf-to-images"].includes(
-      activeToolId
-    );
+    [
+      "pdf-compress",
+      "pdf-split",
+      "pdf-reorder",
+      "pdf-to-images",
+      "pdf-sign",
+      "pdf-flatten",
+      "pdf-unlock",
+      "pdf-protect",
+      "pdf-watermark",
+    ].includes(activeToolId);
 
   const isMigratedStudioMode =
     isCompressStudioMode ||
@@ -196,7 +214,12 @@ function StudioWorkspace() {
     isPdfToImagesMode ||
     isPhotoCompressMode ||
     isPhotoConvertMode ||
-    isBatchRenameMode;
+    isBatchRenameMode ||
+    isSignMode ||
+    isFlattenMode ||
+    isUnlockMode ||
+    isProtectMode ||
+    isWatermarkMode;
 
   const showPdfCanvas =
     isPdfActive && (!activeToolId || isCompressStudioMode);
@@ -208,6 +231,11 @@ function StudioWorkspace() {
       isSplitMode ||
       isReorderMode ||
       isPdfToImagesMode ||
+      isSignMode ||
+      isFlattenMode ||
+      isUnlockMode ||
+      isProtectMode ||
+      isWatermarkMode ||
       (isImagesToPdfMode && stagedFiles.length > 0) ||
       (isMergeMode && stagedFiles.length > 0) ||
       (isDocxMode && stagedFiles.length > 0) ||
@@ -307,6 +335,41 @@ function StudioWorkspace() {
           {/* T15: Batch File Renamer Spatial Studio */}
           {isBatchRenameMode && (
             <BatchRenamerStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T10: Sign PDF Spatial Studio */}
+          {isSignMode && (
+            <SignPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T11: Flatten & Scrub Spatial Studio */}
+          {isFlattenMode && (
+            <FlattenScrubStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T12: Unlock PDF Spatial Studio */}
+          {isUnlockMode && (
+            <UnlockPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T13: Protect PDF Spatial Studio */}
+          {isProtectMode && (
+            <ProtectPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T14: Watermark & Page Numbers Spatial Studio */}
+          {isWatermarkMode && (
+            <WatermarkPdfStudio
               onCloseMobileSheet={() => setActiveToolId(null)}
             />
           )}
