@@ -1,57 +1,56 @@
-# SwiftDocs V2 — Spatial Paper Studio: Implementation Plan
+# SwiftDocs Studio — 15-Utility Design-to-Code Implementation Plan
 
-## Baseline Repository Audit (Phase A)
+**Branch**: `feature/spatial-paper-studio`  
+**Authoritative Spec**: `design-handoff-v2/AGENT_PROMPT.md` + 30 PNGs in `design-handoff-v2/references/` (`T01`–`T15` desktop `1440×900` & mobile `390×844`) + 7 locked core frames (`F1–F3`, `M1–M4`).
 
-- **Repository**: `https://github.com/Jagansakthivel/swiftdocs`
-- **Branch**: `feature/spatial-paper-studio` (branched from `main`, clean working tree)
-- **Stack**: React 18.3.1, Vite 5.4.21, Tailwind CSS 3.4.15, Phosphor Icons React 2.1.10
-- **Document Engines**:
-  - `pdfjs-dist` (`^3.11.174`) — PDF rendering & text extraction
-  - `pdf-lib` (`^1.17.1`) — PDF creation, merge, split, reorder, flatten, watermark, sign
-  - `@pdfsmaller/pdf-encrypt-lite` (`^1.2.0`) — PDF encryption/protection
-  - `mammoth` (`^1.8.0`), `docx` (`^9.16.0`), `html2pdf.js` (`^0.10.2`) — DOCX ↔ PDF
-  - `fflate` (`^0.8.3`) — ZIP bundling for batch outputs
-- **15 Preserved Tools (`src/tools/*.jsx`)**:
-  1. `PdfCompressor.jsx` (`pdf-compress`) — 3 discrete presets: `light` (scale 1.5, quality 0.8), `balanced` (scale 1.15, quality 0.6), `extreme` (scale 0.9, quality 0.4)
-  2. `PdfMerger.jsx` (`pdf-merge`)
-  3. `PdfSplitter.jsx` (`pdf-split`)
-  4. `DocxToPdf.jsx` (`docx-to-pdf`)
-  5. `ImagesToPdf.jsx` (`images-to-pdf`)
-  6. `PhotoCompressor.jsx` (`photo-compress`)
-  7. `PdfToImages.jsx` (`pdf-to-images`)
-  8. `PdfOrganizer.jsx` (`pdf-reorder`)
-  9. `PhotoConverter.jsx` (`photo-convert`)
-  10. `PdfSigner.jsx` (`pdf-sign`)
-  11. `PdfFlattener.jsx` (`pdf-flatten`)
-  12. `PdfUnlocker.jsx` (`pdf-unlock`)
-  13. `PdfProtector.jsx` (`pdf-protect`)
-  14. `PdfWatermark.jsx` (`pdf-watermark`)
-  15. `PdfRenamer.jsx` (`pdf-rename`)
-- **Theme Persistence**: `Navbar.jsx` reads/writes `localStorage.getItem("swiftdocs-theme")` (`"dark"` | `"light"`) and toggles `.dark` on `document.documentElement`, defaulting to `prefers-color-scheme: dark`.
-- **File Ingestion & Staged Files**: `App.jsx` provides `StagedFilesContext` (`stagedFiles`, `clearStagedFiles`), hash-based routing (`#pdf-compress`, etc.), and `handleQuickFiles` auto-routing.
-- **Offline / Service Worker**: `public/sw.js` (`CACHE_NAME = "swiftdocs-offline-v1"`) caches core shell, JS bundles, PDF worker, CSS, and Google Fonts with cache-first + background update.
-- **Verified Author Links (`Footer.jsx`)**:
-  - GitHub: `https://github.com/Jagansakthivel`
-  - LinkedIn: `https://www.linkedin.com/in/jagan-sakthivel-dev/`
-- **Baseline Build (`npm run build`)**: Passed in 8.51s (exit code 0). No test script defined in `package.json`.
+> **Gate**: Presentation-layer edits are paused pending user approval of this plan and the refined utility designs.
 
-## Regression Risk Inventory
+---
 
-1. **Tool State Isolation**: Existing tools manage their own `file` state and `Dropzone` input; transitioning to shared `DocumentSessionContext` must preserve standalone fallback and avoid breaking any of the 15 tools.
-2. **Compression Engine Presets**: `PdfCompressor.jsx` only supports 3 discrete presets (`light`, `balanced`, `extreme`). Desktop slider/selector must map cleanly to these 3 presets without fabricating intermediate levels.
-3. **PDF.js Worker & Memory**: Must properly `destroy()` PDF.js `loadingTask` / `pdf` instances and revoke `URL.createObjectURL` handles when switching documents or unmounting.
-4. **Offline / Service Worker**: `public/sw.js` must continue caching all new assets and fonts without breaking offline load.
+## 1. Shared Presentation & Session Architecture
 
-## Phased Delivery Plan
+To eliminate all legacy form-based tool pages and unify every entry path (Floating Dock, `More` drawer, `Ctrl/Cmd+K` Command Palette, URL hash, file drop/paste, and Blob chaining):
 
-- **Phase A — Foundation**: Tokens (`tokens.css`), font setup (Inter + Newsreader + Geist Mono / fallback), `DocumentSessionContext`, `StudioShell` responsive layout (`>=768px` desktop, `<768px` mobile, `100dvh`, safe areas).
-- **Phase B — Intake & Navigation**: Studio Header (signal-red mark, wordmark, interactive Local-only popover, theme toggle, info/shortcuts popover), Empty Studio (physical A4 intake sheet, sample PDF, paste, drag-over lift, empty-state attribution), Floating Command Dock, searchable Tool Drawer (`More`), `Ctrl/Cmd+K` Command Palette.
-- **Phase C — Document Workspace**: Desktop horizontal proof spread (PDF.js real previews, pan/zoom, fit-to-canvas with 320px inspector clearance), Mobile single-page canvas (swipe, prev/next, page overview, bottom-pinned sheet).
-- **Phase D — Compression Vertical Slice**: Right inspector / mobile bottom sheet, discrete preset mapping, real progress, Split Loupe before/after comparison, Export & workflow chaining (`Continue in Protect PDF / Split`).
-- **Phase E — All Remaining Utilities**: Adapter integration for all remaining 14 tools inside the shared studio shell.
-- **Phase F — Polish**: Framer Motion / Motion transitions, `prefers-reduced-motion`, WCAG AA accessibility, memory cleanup, offline parity.
-- **Phase G — Verification**: Playwright + Chrome DevTools verification across all 8 viewports, light/dark modes, all 15 tools, console/network checks, `DESIGN_CONFORMANCE.md`, `REGRESSION_REPORT.md`.
+1. **Shared Primitives (`src/components/studio/`)**:
+   - `WorkspaceCanvas.jsx`: Unified header (`title`, monospace metadata subtitle), desktop zoom/pan bar (`- 100% + / Fit to canvas`), `320px` right inspector clearance, and adaptive canvas slot (PDF spread, multi-doc grouped spread, image proof, side-by-side comparison, locked-document card, or editorial file list).
+   - `StudioInspector.jsx`: Shared `320px` (`20px` radius) desktop right inspector and `max-h-[78dvh]` (`24px` upper corners) mobile bottom sheet with scrollable body, sticky centered primary CTA, `"Local processing"` caption, `2px` signal-red progress hairline, and anchored Export + `Continue in` chaining state.
+   - `StudioControls.jsx`: Typed, accessible controls (`SegmentedTabs`, `StudioInput`, `StudioSelect`, `StudioToggle`, `StudioSlider`, `ActionButtonGroup`, `MetricReadout`, `PasswordInput` with Show/Hide) with `44px` minimum targets.
+   - `ProofCard.jsx`: Reusable physical paper/image proof card (`#FCFBF9` paper, `#141413` ink, selection ring, page/file index below card).
 
-## Reference Access Note
+2. **Session & Continuity Rules**:
+   - Single `DocumentSessionContext` owns `documents`, `activeDocument`, `activeToolId`, `output`, `processing`, `error`, and `chainFilesToTool`.
+   - Switching tools preserves active documents; warn before discarding unsaved `output`.
+   - Clean up `URL.createObjectURL` handles, PDF.js `pdfDoc.destroy()` / `loadingTask.destroy()`, and cancelled render tasks on unmount/document change.
+   - Draft deficiencies noted in `AGENT_PROMPT.md` (e.g., removing page numbers on single-image proofs in T06, never hardcoding illustrative sizes/estimates, preserving all real engine settings even when omitted from draft PNGs) are explicitly resolved.
 
-- Figma MCP (`figma_figma`) is authenticated as `jagansakthi979@gmail.com`, which currently has View-only access on file `mqYjZRBgCzUfPWGUzY7neQ`, causing `get_design_context`, `get_screenshot`, and `get_metadata` to return an edit-access error. Visual inspection of F1–F3 and M1–M4 is blocked pending editor permission or provided screenshots.
+---
+
+## 2. Per-Tool Migration Matrix (T01–T15)
+
+| ID | Tool | Dock Slot | Canvas Presentation | Inspector / Sheet Controls | Existing Engine & Continuity |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **T01** | **Compress PDF** | `Compress` | 3-page PDF spread / mobile single page + `Split Loupe` (`ORIGINAL` / `COMPRESSED`, `12px` above page, `role="slider"`). | `Quality` (`Light` / `Balanced` / `Extreme`), `Original` & `Output` (`Pending` until run), `Preview mode` (`Pages` / `Split Loupe`), `"Keep smaller original"` guard if output grows. Disclose rasterization & lost text/links/forms. | `PdfCompressor` (`pdfjs-dist` + `pdf-lib`); chains → `Protect PDF`, `Split`. |
+| **T02** | **Merge PDF** | `Merge` | Multi-doc proof spread grouped by source filename (`doc-1.pdf · 3 pages`, `doc-2.pdf · 3 pages`). | `Document sequence` count, `Output filename` input, `+ Add PDF` action, drag/accessible reorder list. | `PdfMerger` (`pdf-lib`); chains → `Compress`, `Protect`, `Split`. |
+| **T03** | **Split & Extract** | `Split` | PDF spread with clickable page selection (signal-red ring + `01 · Selected` stamp). | `Mode` select (`Extract selected` / `Burst all as ZIP`), `Page range` input, `Output filename` input, `Extract N pages` CTA. | `PdfSplitter` (`pdf-lib` + `fflate`); chains → `Protect`, `Compress`, `Watermark`. |
+| **T04** | **DOCX ↔ PDF** | `Convert` | Single proof preview (when DOCX→PDF HTML preview is available) or PDF page count proof; never fabricate Word layout. | `Direction` tabs (`DOCX → PDF` / `PDF → DOCX`), `Output filename` input, honest `"Text / layout fidelity varies"` disclosure, `Convert document` CTA. | `DocxToPdf` (`mammoth` + `html2pdf.js` + `docx` + `pdfjs-dist`); chains → `Compress`. |
+| **T05** | **Images to PDF** | `Convert` / `More` | Distinct real `IMAGE / PAGE PROOF` cards (`plate-01.jpg`, etc.) with ordering/add/remove controls. | `Output filename`, `Page layout` select, `Page margin` select, `+ Add images`, `Convert N images` CTA. Registers generated PDF as active output. | `ImagesToPdf` (`pdf-lib`); chains → `Compress`, `Protect`, `Watermark`. |
+| **T06** | **Photo Compressor** | `More` | Side-by-side `ORIGINAL` and `OUTPUT PREVIEW` image proofs (**no page numbers** on single-image proofs). | `Compression mode` (`Quality` / `Target size`), `Quality` slider or target KB input, `Output format` select, `Original` & `Output` (`Pending` until run). | `PhotoCompressor` (HTML5 Canvas); chains → `Images to PDF`, `Resize & Convert`. |
+| **T07** | **PDF to Images** | `More` | PDF spread with selectable pages agreeing with `Page range`. | `Page range` select/input, `Image format` (`PNG`/`JPG`/`WebP`), `Resolution` (`DPI`), `Download` (`Images` / `ZIP`), `Export N images` CTA. | `PdfToImages` (`pdfjs-dist` + `fflate`); chains → `Photo Compressor`. |
+| **T08** | **Reorder & Rotate** | `More` | Direct canvas selection with floating quick actions (`↺ -90°`, `↻ +90°`, `Duplicate`, `Remove`) + keyboard/drag reorder. | `Selected page` indicator, `Rotation` buttons, `Page actions` buttons, `Output filename`, `Save document` CTA. | `PdfOrganizer` (`pdf-lib`); chains → `Watermark`, `Compress`, `Protect`. |
+| **T09** | **Resize & Convert** | `More` | Real image proof with horizontal (`← W px →`) and vertical (`↕ H px`) dimension guides (**no page numbers**). | Paired `Width` × `Height` inputs, `Lock aspect ratio` toggle, `Output format` select (`WebP`/`PNG`/`JPG`), `Resize & convert` CTA. | `PhotoConverter` (HTML5 Canvas + `fflate`); chains → `Images to PDF`, `Photo Compressor`. |
+| **T10** | **Sign PDF** | `Sign` | PDF page proof with live signature overlay, 4 corner resize handles, and accessible keyboard/nudge placement controls. | `Signature` tabs (`Draw` / `Type` / `Upload`), signature editor/preview, `Placement` readout, `Output filename`, `Save signed PDF` CTA. Disclose visual (non-cryptographic) signature. | `PdfSigner` (`pdf-lib` + Canvas); chains → `Protect`, `Flatten`. |
+| **T11** | **Flatten & Scrub** | `More` | PDF proof + real `Inspection summary` card (actual detected metadata keys & interactive form field count). | `Flatten form fields` toggle, `Remove metadata` toggle, detected metadata readout, irreversible-change warning, `Output filename`, `Apply cleanup` CTA. | `PdfFlattener` (`pdf-lib`); chains → `Protect`, `Compress`. |
+| **T12** | **Unlock PDF** | `More` | Centered `Locked document` A4 card until authorized password succeeds, then switches to real PDF preview. | `Document password` input with `Show`/`Hide`, `"Use only authorized files"` notice, `Output filename`, `Unlock document` CTA. | `PdfUnlocker` (`pdfjs-dist` + `pdf-lib`); chains → `Split`, `Compress`. |
+| **T13** | **Protect PDF** | `More` | Real PDF page proof. | `Password` & `Confirm password` inputs with `Show`/`Hide`, validation, `Output filename`, `Protect PDF` CTA. | `PdfProtector` (`@pdfsmaller/pdf-encrypt-lite`); standalone export. |
+| **T14** | **Watermark & Page Numbers** | `More` | PDF proof with live watermark (`DRAFT`) or page-number overlay preview. | `Mode` tabs (`Watermark` / `Page numbers`), `Text`, `Position`, `Opacity` slider, page-targeting options, `Apply` CTA. | `PdfWatermark` (`pdf-lib`); chains → `Compress`, `Protect`. |
+| **T15** | **Batch File Renamer** | `More` | Editorial `ORIGINAL NAME → NEW NAME` list rows with collision/duplicate feedback. | `Naming rule` select, `Prefix` input, `Start number` input, `Keep extensions` toggle, add/remove files, `Download renamed files` (ZIP) CTA. | `PdfRenamer` (`fflate`); standalone ZIP export. |
+
+---
+
+## 3. Execution Sequence (Pending Approval)
+
+1. **Batch 1 (Vertical Slice)**: Build shared `WorkspaceCanvas`, `StudioInspector`, `StudioControls`, and migrate **T05 Images to PDF → T01 Compress PDF** chaining; verify against `T05` & `T01` PNGs.
+2. **Batch 2 (PDF Structure & Conversion)**: Migrate **T02 Merge**, **T03 Split**, **T08 Reorder & Rotate**, **T04 DOCX ↔ PDF**, **T07 PDF to Images**.
+3. **Batch 3 (Image Processing & File Ops)**: Migrate **T06 Photo Compressor**, **T09 Resize & Convert**, **T15 Batch File Renamer**.
+4. **Batch 4 (Editing & Security)**: Migrate **T10 Sign**, **T11 Flatten & Scrub**, **T12 Unlock**, **T13 Protect**, **T14 Watermark & Page Numbers**.
+5. **Final Verification**: Test all 15 utilities across `1440×900`, `768×1024`, `390×844`, and `320×568` in light & dark modes, validate downloaded outputs, verify `sw.js` production offline behavior, and update `DESIGN_CONFORMANCE.md` & `REGRESSION_REPORT.md`.

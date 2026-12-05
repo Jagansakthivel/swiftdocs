@@ -196,6 +196,40 @@ export function DocumentSessionProvider({ children }) {
     [output, setActiveToolId, setOutput]
   );
 
+  const chainFilesToTool = useCallback(
+    (filesOrBlobs, targetToolId) => {
+      const list = Array.from(filesOrBlobs || []).filter(Boolean);
+      if (list.length === 0) return;
+
+      const nextDocs = list.map((item, idx) => {
+        const file =
+          item instanceof File
+            ? item
+            : new File([item.blob || item], item.name || `SwiftDocs-output-${idx + 1}.pdf`, {
+                type: item.type || item.blob?.type || "application/pdf",
+              });
+        return {
+          id: makeDocId(),
+          file,
+          name: file.name,
+          size: file.size,
+          type: file.type || getFileExtension(file.name),
+          ext: getFileExtension(file.name) || "pdf",
+          createdAt: Date.now(),
+        };
+      });
+
+      setDocuments(nextDocs);
+      setActiveDocumentId(nextDocs[0].id);
+      setPageMetadata({ pageCount: 0, pages: [] });
+      setSelectedPages([]);
+      setOutput(null);
+      setError("");
+      setActiveToolId(targetToolId);
+    },
+    [setActiveToolId, setOutput]
+  );
+
   const resetSession = useCallback(() => {
     revokeOutputUrl();
     setDocuments([]);
@@ -241,6 +275,7 @@ export function DocumentSessionProvider({ children }) {
         setNotice,
         ingestFiles,
         chainOutputToTool,
+        chainFilesToTool,
         resetSession,
       }}
     >

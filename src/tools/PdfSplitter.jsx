@@ -17,6 +17,7 @@ import {
   Square,
 } from "@phosphor-icons/react";
 import Dropzone from "../components/Dropzone";
+import SessionChainBar from "../components/SessionChainBar";
 import { formatBytes } from "../utils/formatBytes";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -151,6 +152,7 @@ export default function PdfSplitter() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [lastOutputFile, setLastOutputFile] = useState(null);
 
   useEffect(() => {
     return () => {
@@ -344,6 +346,9 @@ export default function PdfSplitter() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
+        setLastOutputFile(
+          new File([blob], outName, { type: "application/pdf" })
+        );
         setSuccessMsg(
           `Extracted ${selectedPages.size} page(s) into "${outName}" (${formatBytes(blob.size)}).`
         );
@@ -584,14 +589,20 @@ export default function PdfSplitter() {
       )}
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-sharp border border-emerald-600/40 bg-emerald-600/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-          <CheckCircle size={16} weight="regular" className="shrink-0" />
-          <span>{successMsg}</span>
+        <div className="rounded-btn border border-emerald-600/40 bg-emerald-600/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="flex items-center gap-2">
+            <CheckCircle size={16} weight="regular" className="shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <SessionChainBar
+            files={lastOutputFile ? [lastOutputFile] : []}
+            targets={["pdf-protect", "pdf-compress", "pdf-watermark"]}
+          />
         </div>
       )}
 
-      {/* 5. Desktop Action Bar Strip */}
-      <div className="hidden justify-end border-t border-hairline pt-4 lg:flex">
+      {/* 5. Responsive Action Bar Strip */}
+      <div className="flex justify-end border-t border-hairline pt-4">
         <button
           type="button"
           onClick={handleExtractOrBurst}
@@ -599,7 +610,7 @@ export default function PdfSplitter() {
             isProcessing ||
             (splitMode === "selected" && selectedPages.size === 0)
           }
-          className="inline-flex items-center gap-2 rounded-sharp bg-signal px-5 py-2.5 text-sm font-bold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] disabled:opacity-100 disabled:bg-hairline disabled:text-ink-muted disabled:cursor-not-allowed dark:text-canvas"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-btn bg-signal px-5 py-2.5 text-sm font-semibold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] disabled:opacity-100 disabled:bg-hairline disabled:text-ink-muted disabled:cursor-not-allowed sm:w-auto"
         >
           {isProcessing ? (
             <>
@@ -620,33 +631,6 @@ export default function PdfSplitter() {
               <span>Burst All {totalPages} Pages as ZIP</span>
             </>
           )}
-        </button>
-      </div>
-
-      {/* 6. Mobile Bottom Pinned Action Bar (< 1024px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-hairline bg-surface px-4 py-3 lg:hidden">
-        <div className="text-xs tabular-nums">
-          <p className="font-bold text-ink">
-            {splitMode === "selected"
-              ? `${selectedPages.size} pages selected`
-              : `${totalPages} pages ready`}
-          </p>
-          <p className="text-ink-muted">
-            {splitMode === "selected" ? "Tap page to toggle" : "Ready to burst"}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleExtractOrBurst}
-          disabled={
-            isProcessing ||
-            (splitMode === "selected" && selectedPages.size === 0)
-          }
-          className="inline-flex items-center gap-2 rounded-sharp bg-signal px-4 py-2 text-xs font-bold text-white transition-all duration-100 ease-out hover:bg-signal-hover active:translate-y-[1px] disabled:opacity-100 disabled:bg-hairline disabled:text-ink-muted disabled:cursor-not-allowed dark:text-canvas"
-        >
-          <Download size={15} weight="regular" />
-          <span>{isProcessing ? "Processing..." : "Extract PDF"}</span>
         </button>
       </div>
     </div>

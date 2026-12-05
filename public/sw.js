@@ -1,7 +1,6 @@
-const CACHE_NAME = "swiftdocs-offline-v1";
+const CACHE_NAME = "swiftdocs-offline-v2";
 const CORE_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg"];
 
-// Pre-cache core shell on install
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
@@ -9,7 +8,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// Clean up old cache versions on activate
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -23,12 +21,20 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Serve from cache first, falling back to network & caching dynamically
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  // Never intercept Vite dev server modules or HMR requests
+  if (
+    url.pathname.startsWith("/src/") ||
+    url.pathname.startsWith("/@") ||
+    url.pathname.startsWith("/node_modules/")
+  ) {
+    return;
+  }
+
   const isSameOrigin = url.origin === self.location.origin;
   const isGoogleFont =
     url.hostname === "fonts.googleapis.com" ||
@@ -36,7 +42,6 @@ self.addEventListener("fetch", (event) => {
 
   if (!isSameOrigin && !isGoogleFont) return;
 
-  // For page navigations (e.g. opening installed PWA offline), return cached index.html
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -50,7 +55,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first with background update for JS bundles, PDF worker, CSS, and fonts
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const networkFetch = fetch(request)

@@ -1,15 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  FilePdf,
+  FileText,
   Sun,
   Moon,
-  Info,
+  Question,
   ShieldCheck,
   GithubLogo,
   LinkedinLogo,
   ArrowUpRight,
-  Command,
 } from "@phosphor-icons/react";
 import { AUTHOR_LINKS } from "../data/tools";
 
@@ -17,7 +16,6 @@ export default function StudioHeader({
   darkMode,
   onToggleTheme,
   onGoHome,
-  onOpenCommandPalette,
 }) {
   const [openPopover, setOpenPopover] = useState(null); // "privacy" | "info" | null
   const headerRef = useRef(null);
@@ -47,25 +45,24 @@ export default function StudioHeader({
   return (
     <header
       ref={headerRef}
-      className="relative z-30 flex h-14 shrink-0 items-center justify-between px-4 sm:px-6"
+      className="relative z-30 flex h-14 shrink-0 items-center justify-between px-4 sm:px-7"
     >
       {/* Left: Brand Identity */}
       <button
         type="button"
         onClick={onGoHome}
-        className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-btn px-1.5 text-left transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal active:translate-y-[1px]"
+        className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-btn px-1 text-left transition-transform duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal active:translate-y-[1px]"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-signal text-white shadow-sm">
-          <FilePdf size={16} weight="bold" />
+        <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-signal text-white">
+          <FileText size={16} weight="bold" />
         </span>
-        <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
+        <span className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
           SwiftDocs
         </span>
       </button>
 
-      {/* Right: Local-only status, Theme toggle, Info & shortcuts */}
-      <div className="relative flex items-center gap-1.5 sm:gap-2">
-        {/* Interactive Local-only Status */}
+      {/* Right: Borderless Local-only status, Theme toggle, ? Info trigger */}
+      <div className="relative flex items-center gap-1 sm:gap-2">
         <button
           type="button"
           onClick={() =>
@@ -73,31 +70,17 @@ export default function StudioHeader({
           }
           aria-expanded={openPopover === "privacy"}
           aria-label="Local-only processing details"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-floating px-3 text-xs font-medium text-ink-secondary shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-2.5 text-[12px] font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         >
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="inline-flex h-2 w-2 rounded-full bg-savings" />
-          </span>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[#689674]" />
           <span>Local only</span>
         </button>
 
-        {/* Desktop Command Palette Hint / Trigger */}
-        <button
-          type="button"
-          onClick={onOpenCommandPalette}
-          aria-label="Open command palette (Ctrl+K)"
-          className="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-floating px-3 text-xs font-medium text-ink-secondary shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal md:inline-flex"
-        >
-          <Command size={13} weight="bold" />
-          <span className="font-mono text-[11px] tabular-nums">⌘K</span>
-        </button>
-
-        {/* Theme Toggle */}
         <button
           type="button"
           onClick={onToggleTheme}
           aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-floating text-ink-secondary shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          className="hidden h-11 w-11 items-center justify-center rounded-full text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal md:inline-flex"
         >
           {darkMode ? (
             <Sun size={17} weight="regular" />
@@ -106,7 +89,6 @@ export default function StudioHeader({
           )}
         </button>
 
-        {/* Desktop Shortcuts & Studio Info Trigger */}
         <button
           type="button"
           onClick={() =>
@@ -114,9 +96,9 @@ export default function StudioHeader({
           }
           aria-expanded={openPopover === "info"}
           aria-label="Studio shortcuts and information"
-          className="hidden h-11 w-11 items-center justify-center rounded-full border border-hairline bg-floating text-ink-secondary shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal md:inline-flex"
+          className="hidden h-11 w-11 items-center justify-center rounded-full text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal md:inline-flex"
         >
-          <Info size={17} weight="regular" />
+          <Question size={17} weight="regular" />
         </button>
 
         {/* Privacy Popover */}

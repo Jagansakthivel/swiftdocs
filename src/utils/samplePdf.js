@@ -1,7 +1,83 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 /**
- * Generates a real 3-page A4 sample PDF in browser memory for offline-first testing.
+ * Renders a realistic raster studio figure plate onto an HTMLCanvasElement
+ * and returns PNG bytes for embedding into the sample PDF.
+ */
+async function createStudioFigurePng(seedIndex) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 960;
+  canvas.height = 540;
+  const ctx = canvas.getContext("2d");
+
+  // Warm paper/studio plate background
+  ctx.fillStyle = "#F4F1EA";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle architectural grid
+  ctx.strokeStyle = "rgba(20, 20, 19, 0.08)";
+  ctx.lineWidth = 1;
+  for (let x = 40; x < canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+  for (let y = 40; y < canvas.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  // Soft tonal photographic gradient bands (realistic continuous-tone raster content)
+  const grad = ctx.createLinearGradient(80, 60, 880, 480);
+  if (seedIndex === 0) {
+    grad.addColorStop(0, "#D93829");
+    grad.addColorStop(0.5, "#8E4B3E");
+    grad.addColorStop(1, "#2A2825");
+  } else if (seedIndex === 1) {
+    grad.addColorStop(0, "#2F4F4F");
+    grad.addColorStop(0.55, "#6E6B64");
+    grad.addColorStop(1, "#D93829");
+  } else {
+    grad.addColorStop(0, "#141413");
+    grad.addColorStop(0.6, "#5C5A55");
+    grad.addColorStop(1, "#C9C3B8");
+  }
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(72, 64, 816, 360);
+
+  // Add subtle paper grain noise so PNG is realistic continuous-tone imagery
+  const imgData = ctx.getImageData(72, 64, 816, 360);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = ((i * 2654435761) % 19) - 9;
+    d[i] = Math.max(0, Math.min(255, d[i] + n));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+  }
+  ctx.putImageData(imgData, 72, 64);
+
+  // Caption bar
+  ctx.fillStyle = "#141413";
+  ctx.font = "600 20px sans-serif";
+  ctx.fillText(
+    `FIG. 0${seedIndex + 1} — STUDIO SPECIMEN PLATE (960 × 540)`,
+    72,
+    470
+  );
+
+  const blob = await new Promise((resolve) =>
+    canvas.toBlob(resolve, "image/png")
+  );
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/**
+ * Generates a realistic 3-page A4 mixed-content (text + embedded raster figures)
+ * sample PDF in browser memory for offline-first testing and real compression.
  * @returns {Promise<File>}
  */
 export async function createSamplePdfFile() {
@@ -13,60 +89,40 @@ export async function createSamplePdfFile() {
 
   const pages = [
     {
-      kicker: "SWIFTDOCS STUDIO SPECIMEN · 01",
-      title: "Spatial Paper Architecture",
-      subtitle: "Local-first document processing in browser memory",
+      kicker: "STUDIO / 2026",
+      title: "Field notes",
+      subtitle: "A collection of spatial paper observations",
       body: [
-        "This sample A4 document is generated locally in your browser using pdf-lib.",
-        "No files are uploaded to any server or external cloud service.",
-        "Use the floating command dock below to compress, split, sign, protect,",
-        "or inspect individual pages at full studio fidelity.",
-      ],
-      metrics: [
-        ["Format", "ISO 216 A4 (595 × 842 pt)"],
-        ["Privacy", "100% Client-Side Memory"],
-        ["Pages", "3-Page Proof Spread"],
+        "This 3-page A4 specimen combines crisp vector typography with embedded",
+        "raster plates, matching real-world reports and scanned studio proofs.",
+        "All processing stays inside browser memory with zero server uploads.",
       ],
     },
     {
-      kicker: "SWIFTDOCS STUDIO SPECIMEN · 02",
-      title: "Compression & Loupe Fidelity",
-      subtitle: "Real raster & structural comparison without simulated filters",
+      kicker: "STUDIO / 2026",
+      title: "Material study",
+      subtitle: "Surface elevation, ink contrast & tonal plates",
       body: [
-        "When you run Compress PDF, SwiftDocs renders and re-encodes pages locally.",
-        "The Split Loupe compares the actual rendered original page against the",
-        "actual compressed output at identical dimensions and scale.",
-        "Vector rules, fine typography, and shaded blocks below help verify detail.",
-      ],
-      metrics: [
-        ["Presets", "Light · Balanced · Extreme"],
-        ["Chaining", "Direct Blob handoff to Protect / Split"],
-        ["Fonts", "Embedded Standard Typeface Specimen"],
+        "Use Compress PDF to re-encode embedded imagery across Light, Balanced,",
+        "or Extreme presets, then inspect the real output in Split Loupe.",
       ],
     },
     {
-      kicker: "SWIFTDOCS STUDIO SPECIMEN · 03",
-      title: "Workflow Chaining & Export",
-      subtitle: "Continue seamlessly across tools without re-uploading",
+      kicker: "STUDIO / 2026",
+      title: "Research index",
+      subtitle: "Workflow chaining without re-uploading",
       body: [
-        "Every generated output stays in your active in-memory studio session.",
-        "After compressing, you can chain directly into Protect PDF or Split & Extract,",
-        "or download the final artifact with preserved filename and MIME type.",
-      ],
-      metrics: [
-        ["Session", "In-Memory Document Store"],
-        ["Cleanup", "Automatic Object URL Revocation"],
-        ["Offline", "Service Worker Cached"],
+        "Generated outputs remain in your active session so you can chain",
+        "directly into Protect PDF or Split & Extract in one click.",
       ],
     },
   ];
 
-  pages.forEach((spec, idx) => {
-    // Standard A4 in points: 595.28 x 841.89
+  for (let idx = 0; idx < pages.length; idx++) {
+    const spec = pages[idx];
     const page = pdfDoc.addPage([595.28, 841.89]);
     const { width, height } = page.getSize();
 
-    // Warm paper background
     page.drawRectangle({
       x: 0,
       y: 0,
@@ -75,100 +131,67 @@ export async function createSamplePdfFile() {
       color: rgb(0.988, 0.984, 0.976),
     });
 
-    // Signal-red top accent bar
-    page.drawRectangle({
-      x: 56,
-      y: height - 64,
-      width: 28,
-      height: 4,
-      color: rgb(0.851, 0.22, 0.161),
-    });
-
-    // Kicker
     page.drawText(spec.kicker, {
       x: 56,
-      y: height - 88,
+      y: height - 72,
       size: 9,
       font: courier,
       color: rgb(0.43, 0.42, 0.39),
     });
 
-    // Title
     page.drawText(spec.title, {
       x: 56,
-      y: height - 128,
-      size: 26,
+      y: height - 114,
+      size: 28,
       font: helveticaBold,
       color: rgb(0.08, 0.08, 0.075),
     });
 
-    // Subtitle
     page.drawText(spec.subtitle, {
       x: 56,
-      y: height - 154,
+      y: height - 140,
       size: 13,
       font: timesItalic,
       color: rgb(0.36, 0.35, 0.33),
     });
 
-    // Hairline divider
     page.drawLine({
-      start: { x: 56, y: height - 178 },
-      end: { x: width - 56, y: height - 178 },
+      start: { x: 56, y: height - 162 },
+      end: { x: width - 56, y: height - 162 },
       thickness: 0.75,
       color: rgb(0.84, 0.82, 0.79),
     });
 
-    // Body paragraphs
     spec.body.forEach((line, lineIdx) => {
       page.drawText(line, {
         x: 56,
-        y: height - 216 - lineIdx * 22,
-        size: 11.5,
+        y: height - 196 - lineIdx * 20,
+        size: 11,
         font: helvetica,
         color: rgb(0.16, 0.16, 0.15),
       });
     });
 
-    // Specimen grid box for visual compression testing
-    const boxY = height - 450;
-    page.drawRectangle({
+    // Embed realistic raster specimen plate
+    const pngBytes = await createStudioFigurePng(idx);
+    const embeddedPng = await pdfDoc.embedPng(pngBytes);
+    const imgWidth = width - 112;
+    const imgHeight = (imgWidth * 540) / 960;
+    page.drawImage(embeddedPng, {
       x: 56,
-      y: boxY,
-      width: width - 112,
-      height: 120,
-      color: rgb(0.95, 0.94, 0.92),
-      borderColor: rgb(0.84, 0.82, 0.79),
-      borderWidth: 0.75,
+      y: height - 290 - imgHeight,
+      width: imgWidth,
+      height: imgHeight,
     });
 
-    spec.metrics.forEach(([label, val], mIdx) => {
-      const rowY = boxY + 86 - mIdx * 32;
-      page.drawText(label.toUpperCase(), {
-        x: 74,
-        y: rowY,
-        size: 8.5,
-        font: courier,
-        color: rgb(0.43, 0.42, 0.39),
-      });
-      page.drawText(val, {
-        x: 190,
-        y: rowY,
-        size: 10.5,
-        font: helveticaBold,
-        color: rgb(0.08, 0.08, 0.075),
-      });
-    });
-
-    // Footer index
-    page.drawText(`Page ${idx + 1} of ${pages.length} · SwiftDocs Studio`, {
-      x: 56,
-      y: 48,
+    page.drawText(String(idx + 1).padStart(2, "0"), {
+      x: width - 74,
+      y: 44,
       size: 9,
       font: courier,
       color: rgb(0.43, 0.42, 0.39),
     });
-  });
+  }
 
   const pdfBytes = await pdfDoc.save();
   return new File([pdfBytes], "SwiftDocs-Studio-Sample.pdf", {

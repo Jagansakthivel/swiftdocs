@@ -39,15 +39,14 @@ export default function SplitLoupe({
           compHandle.numPages
         );
 
-        // Compute scale to fit comfortably within studio canvas
         const page = await origHandle.pdfDoc.getPage(targetPage);
         const baseViewport = page.getViewport({ scale: 1 });
-        const maxWidth = Math.min(540, window.innerWidth - 64);
-        const maxHeight = Math.min(620, window.innerHeight - 280);
+        const maxWidth = Math.min(460, window.innerWidth - 64);
+        const maxHeight = Math.min(580, window.innerHeight - 280);
         const fitScale = Math.min(
           maxWidth / baseViewport.width,
           maxHeight / baseViewport.height,
-          1.4
+          1.25
         );
 
         const [origDim] = await Promise.all([
@@ -138,16 +137,13 @@ export default function SplitLoupe({
 
   return (
     <div className="flex flex-col items-center">
-      {/* Labels positioned 12px above the document, outside page boundary */}
+      {/* Labels positioned 12px above the document, outside page boundary (Matches F3) */}
       <div
-        className="mb-[12px] flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-ink-secondary"
+        className="mb-[12px] flex items-center justify-between font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink-secondary"
         style={{ width: dimensions.width ? `${dimensions.width}px` : "100%" }}
       >
-        <span>Original</span>
-        <span className="font-mono tabular-nums text-ink-attribution">
-          Page {String(pageNumber).padStart(2, "0")} · {splitPercent}%
-        </span>
-        <span>Compressed</span>
+        <span>ORIGINAL</span>
+        <span>COMPRESSED</span>
       </div>
 
       {/* Comparison Stage */}
@@ -157,7 +153,7 @@ export default function SplitLoupe({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative select-none overflow-hidden rounded-[4px] bg-paper shadow-paper ring-1 ring-black/[0.08] touch-none"
+        className="relative select-none overflow-hidden rounded-[2px] bg-paper shadow-paper ring-1 ring-black/[0.06] touch-none"
         style={{
           width: dimensions.width ? `${dimensions.width}px` : "auto",
           height: dimensions.height ? `${dimensions.height}px` : "auto",
@@ -176,7 +172,7 @@ export default function SplitLoupe({
           <canvas ref={originalCanvasRef} className="block" />
         </div>
 
-        {/* Red Vertical Comparison Divider & Accessible Slider Handle */}
+        {/* Red Vertical Comparison Divider & Dark Circular Slider Handle (Matches F3) */}
         <div
           role="slider"
           tabIndex={0}
@@ -186,10 +182,10 @@ export default function SplitLoupe({
           aria-valuenow={splitPercent}
           onKeyDown={handleKeyDown}
           style={{ left: `${splitPercent}%` }}
-          className="absolute inset-y-0 z-20 -ml-[1px] w-[2px] cursor-ew-resize bg-signal focus-visible:outline-none"
+          className="absolute inset-y-0 z-20 -ml-[0.75px] w-[1.5px] cursor-ew-resize bg-signal focus-visible:outline-none"
         >
-          <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-signal text-white shadow-floating">
-            <span className="font-mono text-[10px] font-bold">↔</span>
+          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#141413] text-white shadow-floating ring-1 ring-white/20">
+            <span className="font-mono text-[11px] font-bold">↔</span>
           </div>
         </div>
 

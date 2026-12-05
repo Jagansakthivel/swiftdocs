@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import {
-  MagnifyingGlassMinus,
-  MagnifyingGlassPlus,
-  ArrowsOutSimple,
-  CaretLeft,
-  CaretRight,
-  X,
-} from "@phosphor-icons/react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { loadPdfDocument, renderPdfPageToCanvas } from "../utils/pdfRenderer";
 import { formatBytes } from "../utils/formatBytes";
 import SplitLoupe from "./SplitLoupe";
@@ -58,30 +51,33 @@ function PdfPageSheet({
   }, [pdfDoc, pageNumber, scale, shouldRender]);
 
   return (
-    <button
-      ref={containerRef}
-      type="button"
-      onClick={() => onSelect(pageNumber)}
-      aria-label={`Select page ${pageNumber}`}
-      aria-pressed={isSelected}
-      className={`group relative shrink-0 rounded-[4px] bg-paper p-0 text-left shadow-paper transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
-        isSelected
-          ? "ring-2 ring-signal ring-offset-2 ring-offset-desk"
-          : "ring-1 ring-black/[0.06] hover:ring-black/20"
-      }`}
-    >
-      <canvas
-        ref={canvasRef}
-        className="block rounded-[4px]"
-        style={{
-          minWidth: rendered ? undefined : `${Math.round(210 * scale)}px`,
-          minHeight: rendered ? undefined : `${Math.round(297 * scale)}px`,
-        }}
-      />
-      <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-white backdrop-blur-sm">
+    <div className="flex shrink-0 flex-col items-start">
+      <button
+        ref={containerRef}
+        type="button"
+        onClick={() => onSelect(pageNumber)}
+        aria-label={`Select page ${pageNumber}`}
+        aria-pressed={isSelected}
+        className={`group relative rounded-[2px] bg-paper p-0 text-left shadow-paper transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+          isSelected
+            ? "ring-2 ring-signal ring-offset-2 ring-offset-desk"
+            : "ring-1 ring-black/[0.05] hover:ring-black/20"
+        }`}
+      >
+        <canvas
+          ref={canvasRef}
+          className="block rounded-[2px]"
+          style={{
+            minWidth: rendered ? undefined : `${Math.round(595 * scale)}px`,
+            minHeight: rendered ? undefined : `${Math.round(842 * scale)}px`,
+          }}
+        />
+      </button>
+      {/* Page Index Stamp below page on desk (Matches F2) */}
+      <span className="mt-2.5 font-mono text-[11px] tabular-nums text-ink-attribution">
         {String(pageNumber).padStart(2, "0")}
       </span>
-    </button>
+    </div>
   );
 }
 
@@ -93,12 +89,12 @@ export default function DocumentCanvas({
   onSelectPage,
   onPageCountLoaded,
   hasInspector = false,
-  onCloseDocument,
 }) {
   const [pdfHandle, setPdfHandle] = useState(null);
   const [numPages, setNumPages] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [zoom, setZoom] = useState(1);
+  const [overviewOpen, setOverviewOpen] = useState(false);
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth : 1440
   );
@@ -145,16 +141,15 @@ export default function DocumentCanvas({
 
   const isMobile = viewportWidth < 768;
 
-  // Compute fit-to-canvas base scale so 3 pages fit cleanly at 1440x900 even with 320px inspector
+  // Compute fit-to-canvas base scale so 3 pages fit cleanly at 1440x900 with 320px inspector
   const computeBaseScale = useCallback(() => {
     if (isMobile) {
-      return Math.min((viewportWidth - 48) / 595, 0.72);
+      return Math.min((viewportWidth - 96) / 595, 0.56);
     }
-    const reservedRight = hasInspector ? 352 : 48;
-    const availableWidth = Math.max(360, viewportWidth - reservedRight - 48);
-    // Target 3-page unobstructed spread at 1440px
-    const targetPerPage = Math.min(300, (availableWidth - 48) / 3);
-    return Math.max(0.32, Math.min(0.65, targetPerPage / 595)) * zoom;
+    const reservedRight = hasInspector ? 360 : 56;
+    const availableWidth = Math.max(360, viewportWidth - reservedRight - 80);
+    const targetPerPage = Math.min(285, (availableWidth - 72) / 3);
+    return Math.max(0.26, Math.min(0.58, targetPerPage / 595)) * zoom;
   }, [isMobile, viewportWidth, hasInspector, zoom]);
 
   const effectiveScale = computeBaseScale();
@@ -165,7 +160,7 @@ export default function DocumentCanvas({
       return;
     }
     let cancelled = false;
-    const scale = Math.min((viewportWidth - 48) / 595, 0.85) * zoom;
+    const scale = Math.min((viewportWidth - 110) / 595, 0.52) * zoom;
     renderPdfPageToCanvas(
       pdfHandle.pdfDoc,
       Math.min(selectedPage, pdfHandle.numPages),
@@ -198,67 +193,23 @@ export default function DocumentCanvas({
   return (
     <div
       className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-[padding] duration-200 ${
-        hasInspector ? "md:pr-[352px]" : ""
+        hasInspector ? "md:pr-[356px]" : ""
       }`}
     >
-      {/* Document Metadata & Zoom Bar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="truncate text-xs font-semibold text-ink sm:text-[13px]">
-            {file?.name}
-          </span>
-          <span className="shrink-0 rounded-md bg-chip px-2 py-0.5 font-mono text-[11px] tabular-nums text-ink-secondary">
-            {numPages > 0 ? `${numPages}p` : "…"} · {formatBytes(file?.size || 0)}
-          </span>
-          {onCloseDocument && (
-            <button
-              type="button"
-              onClick={onCloseDocument}
-              aria-label="Close active document"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary hover:bg-chip hover:text-ink"
-            >
-              <X size={14} weight="bold" />
-            </button>
-          )}
-        </div>
-
-        {/* Desktop Pan/Zoom Controls */}
-        {viewMode === "pages" && (
-          <div className="hidden items-center gap-1 rounded-full border border-hairline bg-floating p-1 shadow-sm md:flex">
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
-              aria-label="Zoom out"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary hover:bg-chip hover:text-ink"
-            >
-              <MagnifyingGlassMinus size={15} />
-            </button>
-            <span className="min-w-[44px] text-center font-mono text-[11px] tabular-nums text-ink">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))}
-              aria-label="Zoom in"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary hover:bg-chip hover:text-ink"
-            >
-              <MagnifyingGlassPlus size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoom(1)}
-              aria-label="Fit to canvas"
-              className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-ink-secondary hover:bg-chip hover:text-ink"
-            >
-              <ArrowsOutSimple size={13} />
-              <span>Fit</span>
-            </button>
-          </div>
-        )}
+      {/* Document Header (Matches F2, F3, M2, M3, M4) */}
+      <div className="shrink-0 px-5 pt-2 sm:px-7">
+        <h1 className="truncate text-[20px] font-semibold tracking-[-0.02em] text-ink">
+          {file?.name}
+        </h1>
+        <p className="mt-0.5 font-mono text-[12px] tabular-nums text-ink-secondary">
+          {viewMode === "loupe"
+            ? `Page ${selectedPage} of ${numPages || "…"}  /  ${formatBytes(file?.size || 0)}`
+            : `${numPages || "…"} ${numPages === 1 ? "page" : "pages"}  /  ${formatBytes(file?.size || 0)}`}
+        </p>
       </div>
 
       {/* Main Canvas Area */}
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto px-4 pb-28 pt-2 sm:px-6">
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto px-4 pb-28 pt-3 sm:px-7">
         {loadError ? (
           <div className="max-w-md rounded-inspector border border-hairline bg-floating p-5 text-center text-xs text-ink-secondary shadow-paper">
             {loadError}
@@ -270,67 +221,94 @@ export default function DocumentCanvas({
             pageNumber={selectedPage}
           />
         ) : isMobile ? (
-          /* Mobile Single-Page Canvas */
-          <div className="flex w-full flex-col items-center gap-3">
+          /* Mobile Single-Page Canvas (Matches M2) */
+          <div className="flex w-full flex-col items-center gap-4">
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative overflow-hidden rounded-[4px] bg-paper shadow-paper ring-1 ring-black/[0.06]"
+              className="relative overflow-hidden rounded-[2px] bg-paper shadow-paper ring-1 ring-black/[0.05]"
             >
               <canvas ref={mobileCanvasRef} className="block" />
             </div>
 
             {/* Centered Previous / Next Page Controls */}
             {numPages > 1 && (
-              <div className="flex items-center gap-2 rounded-full border border-hairline bg-floating p-1 shadow-sm">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   disabled={selectedPage <= 1}
                   onClick={() => onSelectPage(selectedPage - 1)}
                   aria-label="Previous page"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink disabled:opacity-35"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-secondary hover:text-ink disabled:opacity-30"
                 >
-                  <CaretLeft size={16} weight="bold" />
+                  <CaretLeft size={15} weight="bold" />
                 </button>
-                <span className="min-w-[64px] text-center font-mono text-xs tabular-nums text-ink">
-                  {selectedPage} / {numPages}
+                <span className="font-mono text-[12px] tabular-nums text-ink-secondary">
+                  {String(selectedPage).padStart(2, "0")} &nbsp;/&nbsp;{" "}
+                  {String(numPages).padStart(2, "0")}
                 </span>
                 <button
                   type="button"
                   disabled={selectedPage >= numPages}
                   onClick={() => onSelectPage(selectedPage + 1)}
                   aria-label="Next page"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink disabled:opacity-35"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-secondary hover:text-ink disabled:opacity-30"
                 >
-                  <CaretRight size={16} weight="bold" />
+                  <CaretRight size={15} weight="bold" />
                 </button>
               </div>
             )}
 
-            {/* Mobile Page Overview Strip (12px radius) */}
-            {numPages > 1 && (
-              <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto rounded-[12px] border border-hairline bg-floating/90 p-1.5 shadow-sm">
-                {Array.from({ length: numPages }, (_, i) => i + 1).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => onSelectPage(p)}
-                    aria-label={`Jump to page ${p}`}
-                    className={`min-h-[36px] min-w-[36px] rounded-[8px] px-2 font-mono text-xs tabular-nums transition-colors ${
-                      p === selectedPage
-                        ? "bg-signal font-semibold text-white"
-                        : "bg-chip text-ink-secondary"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+            {/* Mobile Page Overview Card (12px radius, Matches M2) */}
+            {numPages > 0 && (
+              <div className="w-full max-w-[342px]">
+                <button
+                  type="button"
+                  onClick={() => setOverviewOpen((o) => !o)}
+                  className="flex min-h-[48px] w-full items-center justify-between rounded-[12px] border border-hairline bg-floating px-4 py-3 text-left shadow-sm"
+                >
+                  <span className="text-[13px] font-medium text-ink">
+                    Page overview
+                  </span>
+                  <span className="flex items-center gap-1 text-[12px] text-ink-secondary">
+                    <span>
+                      {numPages} {numPages === 1 ? "page" : "pages"}
+                    </span>
+                    <CaretRight
+                      size={12}
+                      weight="bold"
+                      className={`transition-transform ${overviewOpen ? "rotate-90" : ""}`}
+                    />
+                  </span>
+                </button>
+
+                {overviewOpen && numPages > 1 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 rounded-[12px] border border-hairline bg-floating p-2.5 shadow-sm">
+                    {Array.from({ length: numPages }, (_, i) => i + 1).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          onSelectPage(p);
+                          setOverviewOpen(false);
+                        }}
+                        className={`min-h-[36px] min-w-[36px] rounded-[8px] px-2 font-mono text-xs tabular-nums ${
+                          p === selectedPage
+                            ? "bg-[#EAE6DF] font-semibold text-signal dark:bg-[#2A2825]"
+                            : "bg-chip text-ink-secondary"
+                        }`}
+                      >
+                        {String(p).padStart(2, "0")}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         ) : (
-          /* Desktop Horizontal Proof Spread */
-          <div className="no-scrollbar flex max-w-full items-center gap-6 overflow-x-auto px-4 py-4">
+          /* Desktop Horizontal Proof Spread (Matches F2) */
+          <div className="no-scrollbar flex max-w-full items-start gap-7 overflow-x-auto px-2 py-2">
             {pdfHandle?.pdfDoc &&
               Array.from({ length: numPages }, (_, idx) => idx + 1).map(
                 (pageNum) => (
@@ -347,6 +325,38 @@ export default function DocumentCanvas({
               )}
           </div>
         )}
+      </div>
+
+      {/* Desktop Bottom-Left Zoom Controls (Matches F2 & F3; raised above dock on 768px tablet) */}
+      <div className="fixed bottom-[104px] left-5 z-20 hidden flex-col items-start gap-0.5 md:flex lg:bottom-5 lg:left-7">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
+            aria-label="Zoom out"
+            className="inline-flex h-7 w-7 items-center justify-center text-sm text-ink-secondary hover:text-ink"
+          >
+            –
+          </button>
+          <span className="min-w-[38px] text-center font-mono text-[12px] tabular-nums text-ink">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(2, +(z + 0.15).toFixed(2)))}
+            aria-label="Zoom in"
+            className="inline-flex h-7 w-7 items-center justify-center text-sm text-ink-secondary hover:text-ink"
+          >
+            +
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setZoom(1)}
+          className="pl-1 text-[11px] text-ink-secondary hover:text-ink"
+        >
+          Fit to canvas
+        </button>
       </div>
     </div>
   );

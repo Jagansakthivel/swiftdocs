@@ -6,6 +6,7 @@ import {
   GithubLogo,
   LinkedinLogo,
   ArrowUpRight,
+  CaretRight,
 } from "@phosphor-icons/react";
 import { TOOLS, TOOL_CATEGORIES, AUTHOR_LINKS } from "../data/tools";
 
@@ -55,14 +56,14 @@ export default function ToolDrawer({
           aria-modal="true"
           aria-label="All document tools"
         >
-          {/* Backdrop */}
+          {/* Restrained Backdrop (no excessive blur) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/25"
           />
 
           {/* Drawer / Sheet */}
@@ -86,15 +87,15 @@ export default function ToolDrawer({
             style={{
               paddingBottom: "max(20px, env(safe-area-inset-bottom))",
             }}
-            className="relative z-10 flex max-h-[85dvh] w-full flex-col rounded-t-sheet rounded-b-none border border-hairline bg-white shadow-floating dark:bg-[#1C1B19] md:max-h-[78dvh] md:max-w-[720px] md:rounded-inspector"
+            className="relative z-10 flex max-h-[85dvh] w-full flex-col rounded-t-[24px] rounded-b-none border border-black/[0.08] bg-white shadow-floating dark:border-[#2E2C29] dark:bg-[#1C1B19] md:max-h-[78dvh] md:max-w-[640px] md:rounded-[20px]"
           >
-            {/* Header + Search */}
-            <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-black/[0.08] px-5 py-4 dark:border-[#2E2C29]">
               <div>
-                <h2 className="text-base font-semibold text-ink">
+                <h2 className="text-[16px] font-semibold text-[#141413] dark:text-[#F4F2ED]">
                   All Studio Tools
                 </h2>
-                <p className="text-xs text-ink-secondary">
+                <p className="text-xs text-[#5C5A55] dark:text-[#A6A29A]">
                   {TOOLS.length} local utilities · Session stays intact
                 </p>
               </div>
@@ -102,26 +103,26 @@ export default function ToolDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close tool drawer"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-chip hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#5C5A55] transition-colors hover:bg-[#F4F2ED] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] dark:text-[#A6A29A] dark:hover:bg-[#262522] dark:hover:text-[#F4F2ED]"
               >
                 <X size={18} weight="bold" />
               </button>
             </div>
 
             {/* Search & Category Filter */}
-            <div className="space-y-3 border-b border-hairline px-5 py-3.5">
+            <div className="space-y-3 border-b border-black/[0.08] px-5 py-3.5 dark:border-[#2E2C29]">
               <div className="relative">
                 <MagnifyingGlass
                   size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5A55] dark:text-[#A6A29A]"
                 />
                 <input
                   ref={inputRef}
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search 15 tools (compress, merge, sign, protect...)"
-                  className="h-11 w-full rounded-btn border border-hairline bg-chip pl-10 pr-4 text-sm text-ink placeholder:text-ink-attribution focus:border-signal focus:outline-none"
+                  placeholder="Search 15 tools..."
+                  className="h-11 w-full rounded-[12px] border border-black/[0.08] bg-[#F4F2ED] pl-10 pr-4 text-sm text-[#141413] placeholder:text-[#6E6B64] focus:border-[#D93829] focus:outline-none dark:border-[#363430] dark:bg-[#262522] dark:text-[#F4F2ED] dark:placeholder:text-[#8E8B84] dark:focus:border-[#D93829]"
                 />
               </div>
 
@@ -133,10 +134,10 @@ export default function ToolDrawer({
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id)}
-                      className={`min-h-[36px] shrink-0 rounded-chip px-3 text-xs font-medium transition-colors ${
+                      className={`min-h-[36px] shrink-0 rounded-[10px] px-3 text-xs font-medium transition-colors ${
                         active
                           ? "bg-[#141413] text-white dark:bg-[#F4F2ED] dark:text-[#121110]"
-                          : "bg-chip text-ink-secondary hover:text-ink"
+                          : "bg-[#F4F2ED] text-[#5C5A55] hover:text-[#141413] dark:bg-[#262522] dark:text-[#A6A29A] dark:hover:text-[#F4F2ED]"
                       }`}
                     >
                       {cat.label}
@@ -146,14 +147,14 @@ export default function ToolDrawer({
               </div>
             </div>
 
-            {/* Scrollable Tool List */}
-            <div className="flex-1 overflow-y-auto px-5 py-4">
+            {/* Clean Editorial List Rows (no repetitive bordered containers) */}
+            <div className="flex-1 overflow-y-auto px-5 py-2 [scrollbar-color:rgba(0,0,0,0.2)_transparent] [scrollbar-width:thin] dark:[scrollbar-color:rgba(255,255,255,0.2)_transparent]">
               {filtered.length === 0 ? (
-                <p className="py-8 text-center text-sm text-ink-secondary">
+                <p className="py-10 text-center text-sm text-[#5C5A55] dark:text-[#A6A29A]">
                   No matching tools found for "{query}".
                 </p>
               ) : (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="divide-y divide-black/[0.06] dark:divide-[#2E2C29]">
                   {filtered.map((tool) => {
                     const Icon = tool.icon;
                     const isActive = activeToolId === tool.id;
@@ -165,29 +166,30 @@ export default function ToolDrawer({
                           onSelectTool(tool.id);
                           onClose();
                         }}
-                        className={`flex min-h-[60px] items-start gap-3 rounded-btn border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
-                          isActive
-                            ? "border-signal bg-signal/5"
-                            : "border-hairline bg-floating hover:border-ink/20 hover:bg-chip/60"
-                        }`}
+                        className="group flex min-h-[56px] w-full items-center gap-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829]"
                       >
                         <span
-                          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-chip ${
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
                             isActive
-                              ? "bg-signal text-white"
-                              : "bg-chip text-ink"
+                              ? "bg-[#D93829] text-white"
+                              : "bg-[#F4F2ED] text-[#141413] group-hover:bg-[#EAE6DF] dark:bg-[#262522] dark:text-[#F4F2ED] dark:group-hover:bg-[#363430]"
                           }`}
                         >
-                          <Icon size={18} weight="regular" />
+                          <Icon size={20} weight="regular" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[13px] font-semibold text-ink">
+                          <span className="block text-[13px] font-semibold text-[#141413] dark:text-[#F4F2ED]">
                             {tool.title}
                           </span>
-                          <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-ink-secondary">
+                          <span className="mt-0.5 block truncate text-[12px] text-[#5C5A55] dark:text-[#A6A29A]">
                             {tool.description}
                           </span>
                         </span>
+                        <CaretRight
+                          size={14}
+                          weight="bold"
+                          className="shrink-0 text-[#6E6B64] transition-transform group-hover:translate-x-0.5 dark:text-[#8E8B84]"
+                        />
                       </button>
                     );
                   })}
@@ -195,8 +197,8 @@ export default function ToolDrawer({
               )}
 
               {/* Mobile Developer Credits inside More Drawer */}
-              <div className="mt-6 border-t border-hairline pt-4 md:hidden">
-                <div className="mb-2.5 flex items-center justify-between text-xs text-ink-secondary">
+              <div className="mt-4 border-t border-black/[0.08] pt-4 dark:border-[#2E2C29] md:hidden">
+                <div className="mb-2.5 flex items-center justify-between text-xs text-[#5C5A55] dark:text-[#A6A29A]">
                   <span>SwiftDocs Studio · Local processing</span>
                   <span>Built by Jagan</span>
                 </div>
@@ -205,7 +207,7 @@ export default function ToolDrawer({
                     href={AUTHOR_LINKS.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-chip border border-chip-border bg-chip px-3 text-xs font-medium text-ink"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-black/[0.08] bg-[#F4F2ED] px-3 text-xs font-medium text-[#141413] dark:border-[#363430] dark:bg-[#262522] dark:text-[#F4F2ED]"
                   >
                     <GithubLogo size={15} />
                     <span>GitHub</span>
@@ -215,7 +217,7 @@ export default function ToolDrawer({
                     href={AUTHOR_LINKS.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-chip border border-chip-border bg-chip px-3 text-xs font-medium text-ink"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-black/[0.08] bg-[#F4F2ED] px-3 text-xs font-medium text-[#141413] dark:border-[#363430] dark:bg-[#262522] dark:text-[#F4F2ED]"
                   >
                     <LinkedinLogo size={15} />
                     <span>LinkedIn</span>

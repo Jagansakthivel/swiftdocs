@@ -8,6 +8,7 @@ import StudioHeader from "./components/StudioHeader";
 import EmptyStudio from "./components/EmptyStudio";
 import DocumentCanvas from "./components/DocumentCanvas";
 import CompressionInspector from "./components/CompressionInspector";
+import ImagesToPdfStudio from "./components/tools/ImagesToPdfStudio";
 import FloatingDock from "./components/FloatingDock";
 import ToolDrawer from "./components/ToolDrawer";
 import CommandPalette from "./components/CommandPalette";
@@ -161,11 +162,15 @@ function StudioWorkspace() {
   const isPdfActive = activeDocument?.ext === "pdf";
   const isCompressStudioMode =
     activeToolId === "pdf-compress" && isPdfActive;
+  const isImagesToPdfMode = activeToolId === "images-to-pdf";
+  const isCompressEmptyMode =
+    activeToolId === "pdf-compress" && !isPdfActive;
   const showPdfCanvas =
     isPdfActive && (!activeToolId || isCompressStudioMode);
 
   // Slide floating dock down when mobile contextual sheet is open
-  const hideDockForMobileSheet = isMobile && isCompressStudioMode;
+  const hideDockForMobileSheet =
+    isMobile && (isCompressStudioMode || (isImagesToPdfMode && stagedFiles.length > 0));
 
   return (
     <StagedFilesContext.Provider
@@ -189,12 +194,21 @@ function StudioWorkspace() {
         )}
 
         <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-          {/* Empty Studio (F1 / M1) */}
-          {!selectedTool && !activeDocument && (
+          {/* Empty Studio (F1 / M1) — also handles pdf-compress when no PDF is loaded yet */}
+          {((!selectedTool && !activeDocument) || isCompressEmptyMode) && (
             <EmptyStudio
               isDraggingGlobal={isDraggingGlobal}
               error={error}
-              onFilesSelected={(files) => ingestFiles(files)}
+              onFilesSelected={(files) =>
+                ingestFiles(files, { autoRoute: !isCompressEmptyMode })
+              }
+            />
+          )}
+
+          {/* T05: Images to PDF Spatial Studio */}
+          {isImagesToPdfMode && (
+            <ImagesToPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
             />
           )}
 
@@ -275,8 +289,12 @@ function StudioWorkspace() {
             </div>
           )}
 
-          {/* All 15 Tools Workspace (Preserves every specialized utility) */}
-          {selectedTool && ActiveToolComponent && !isCompressStudioMode && (
+          {/* Remaining Utilities (Batches 2-4) */}
+          {selectedTool &&
+            ActiveToolComponent &&
+            !isCompressStudioMode &&
+            !isCompressEmptyMode &&
+            !isImagesToPdfMode && (
             <div className="flex-1 overflow-y-auto px-4 pb-28 pt-2 sm:px-6">
               <div className="mx-auto w-full max-w-5xl">
                 <div className="mb-4 flex items-center justify-between gap-3">

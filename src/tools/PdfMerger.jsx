@@ -13,6 +13,7 @@ import {
   CheckCircle,
 } from "@phosphor-icons/react";
 import Dropzone from "../components/Dropzone";
+import SessionChainBar from "../components/SessionChainBar";
 import { formatBytes } from "../utils/formatBytes";
 
 export default function PdfMerger() {
@@ -22,6 +23,7 @@ export default function PdfMerger() {
   const [isMerging, setIsMerging] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [lastOutputFile, setLastOutputFile] = useState(null);
 
   const handleFilesSelected = async (newFiles) => {
     setError("");
@@ -120,6 +122,9 @@ export default function PdfMerger() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
+      setLastOutputFile(
+        new File([blob], `${cleanName}.pdf`, { type: "application/pdf" })
+      );
       setSuccessMsg(
         `Merged ${items.length} PDFs (${mergedPdf.getPageCount()} pages total) into "${cleanName}.pdf".`
       );
@@ -268,9 +273,15 @@ export default function PdfMerger() {
       )}
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-sharp border border-emerald-600/40 bg-emerald-600/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-          <CheckCircle size={16} weight="regular" className="shrink-0" />
-          <span>{successMsg}</span>
+        <div className="rounded-btn border border-emerald-600/40 bg-emerald-600/10 px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="flex items-center gap-2">
+            <CheckCircle size={16} weight="regular" className="shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <SessionChainBar
+            files={lastOutputFile ? [lastOutputFile] : []}
+            targets={["pdf-compress", "pdf-protect", "pdf-split"]}
+          />
         </div>
       )}
 

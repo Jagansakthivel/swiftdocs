@@ -1,22 +1,30 @@
-# SwiftDocs V2 — Design Conformance Report
+# SwiftDocs V2 — Visual Discrepancy & Design Conformance Report
 
-## Reference Access Status
+## Core Workspace (`F1–F3`, `M1–M4`)
 
-- **Figma File**: `mqYjZRBgCzUfPWGUzY7neQ` (`F1: 9-232`, `F2: 9-274`, `F3: 9-396`, `M1: 15-337`, `M2: 15-373`, `M3: 15-430`, `M4: 15-496`)
-- **Status**: **Blocked on Figma MCP account mismatch**. `figma_figma` MCP remained authenticated as `jagansakthi979@gmail.com` (View-only access on `mqYjZRBgCzUfPWGUzY7neQ`), so `get_design_context`, `get_screenshot`, and `get_metadata` could not inspect the 7 frames directly.
-- **Conformance Basis**: Implemented strictly against the explicit specifications in the Master Engineering Directive (tokens, typography, geometry, motion, layout, and interaction rules). Pixel-level visual comparison against Figma F1–F3 and M1–M4 cannot be claimed until Figma MCP is reconnected with `jagan.240031@cce.ritchennai.edu.in` or reference screenshots are provided.
+Verified in `design-audit/after/` (`F1.png`–`F3.png`, `M1.png`–`M4.png`, `M_320x568.png`, `More_Drawer.png`).
 
-## Token & Typography Conformance
+---
 
-- **Light Theme**: Desk `#EDEAE4`, Paper `#FCFBF9`, Floating `#FFFFFF`, Primary ink `#141413`, Secondary ink `#5C5A55`, Attribution `#6E6B64`, Signal red `#D93829`, Hairlines `rgba(0,0,0,0.08)` (`src/styles/tokens.css`).
-- **Dark Theme**: Desk `#121110`, Floating `#1C1B19`, Border `#2E2C29`, Primary ink `#F4F2ED`, Attribution `#8E8B84`, Secondary chip `#262522`, Secondary chip border `#363430`, Savings indicator `#34C759`. Uploaded documents preserve original paper colors (`#FCFBF9`).
-- **Typography**: `Inter`, `Newsreader`, and `Geist Mono` loaded via Google Fonts in `index.html` as the approved fallback for licensed `PP Neue Montreal` and `PP Editorial New`, with `tabular-nums` on sizes, page indices, percentages, and dimensions.
-- **Font Licensing**: No commercial or pirated font files were downloaded or bundled.
+## Batch 1 Conformance (`T05 Images to PDF` & `T01 Compress PDF`)
 
-## Layout & Component Conformance
+### References Inspected
+- `design-handoff-v2/references/T05-desktop.png` & `T05-mobile.png`
+- `design-handoff-v2/references/T01-desktop.png` & `T01-mobile.png`
 
-- **Header (`StudioHeader.jsx`)**: Signal-red document mark, `SwiftDocs` wordmark, interactive `Local only` popover explaining browser-local JS/Canvas/PDF.js/pdf-lib processing, theme toggle, `⌘K` trigger, and `280px` / `14px`-radius info & shortcuts popover with verified GitHub and LinkedIn links.
-- **Empty Studio (`EmptyStudio.jsx`)**: Centered physical A4 sheet (`max-w-[410px]`), `PRIVATE WORKSPACE.`, `Drop a document to begin.`, `Browse files`, `Try sample PDF` (generates real 3-page A4 PDF via `pdf-lib`), `Ctrl/Cmd+V` paste hint, `210 × 297 mm` metadata, spring drag-over lift (`stiffness: 420, damping: 32`), and empty-state-only attribution (`Files never leave your device · Built by Jagan ↗`).
-- **Floating Dock (`FloatingDock.jsx`)**: Capsule dock with `Merge · Split · Compress · Convert · Sign · More` on desktop (`>=768px`) and `Merge · Split · Compress · Convert · More` on mobile (`<768px`), `44px` minimum targets, `layoutId` active pill, and slide-down exit when mobile inspector sheet is open.
-- **Document Canvas & Split Loupe (`DocumentCanvas.jsx`, `SplitLoupe.jsx`)**: Horizontal proof spread with `320px` right inspector clearance on desktop, single-page swipe + prev/next + page overview on mobile, and genuine before/after rendered PDF comparison in Split Loupe (`Original` / `Compressed` labels `12px` above document, accessible `role="slider"`).
-- **Compression Inspector & Chaining (`CompressionInspector.jsx`)**: Discrete `Light` / `Balanced` / `Extreme` presets preserved from `PdfCompressor.jsx`, honest output metrics (including reporting when output is larger than input), `Download PDF`, and direct Blob chaining to `Protect PDF` and `Split`.
+### Captured Batch 1 Screenshots (`design-audit/batch1/`)
+- `design-audit/batch1/T05_desktop.png` (`1440×900`, light)
+- `design-audit/batch1/T05_mobile.png` (`390×844`, light)
+- `design-audit/batch1/T01_desktop.png` (`1440×900`, light)
+- `design-audit/batch1/T01_mobile.png` (`390×844`, light)
+
+### Reference vs. Implementation Comparison
+
+| Utility | Reference (`T05` / `T01`) | Batch 1 Implementation | Notes / Minor Differences |
+| :--- | :--- | :--- | :--- |
+| **T05 Images to PDF** | `IMAGE / PAGE PROOF` cards on desk, `01`–`03` stamps below cards, `320px` right inspector (`Output filename`, `Page layout`, `Page margin`, `+ Add images`, `Convert 3 images`), mobile single-proof + bottom sheet with dock hidden. | `ImagesToPdfStudio.jsx` renders `IMAGE / PAGE PROOF` cards with live margin padding, accessible `←` / `→` / `Trash` controls, `Convert` dock indicator active, and mobile `Image overview` + bottom sheet (`max-h-[78dvh]`, dock hidden). | Native `<select>` in Linux headless Chromium shows a small system triangle alongside the custom `CaretDown` chevron. |
+| **T01 Compress PDF** | 3-page PDF spread / mobile single page, `Quality` segmented tabs (`Light | Balanced | Extreme`), `Original` & `Output: Pending` (`Calculated after processing`), `Preview mode` (`Pages | Split Loupe`), `Compress PDF` CTA. | `CompressionInspector.jsx` unified via `StudioInspector` + `SegmentedTabs`; discloses lossy rasterization before processing and offers `"Keep smaller original"` when output exceeds input. | Matches `T01` layout & controls; `Split Loupe` remains disabled until real compressed output exists. |
+| **768×1024 Tablet** | Unobstructed canvas + inspector. | Fixed bottom-left zoom controls (`bottom-[104px] left-5 lg:bottom-5 lg:left-7`) so they clear the `620px` dock on `768px` viewports. | Resolved after initial tablet check. |
+
+## Remaining Legacy Routes (Queued for Batches 2–4)
+- `T02` Merge, `T03` Split, `T04` DOCX ↔ PDF, `T06` Photo Compressor, `T07` PDF to Images, `T08` Reorder & Rotate, `T09` Resize & Convert, `T10` Sign PDF, `T11` Flatten & Scrub, `T12` Unlock PDF, `T13` Protect PDF, `T14` Watermark & Page Numbers, `T15` Batch File Renamer.

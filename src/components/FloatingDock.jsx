@@ -20,7 +20,9 @@ export default function FloatingDock({
 
   const renderDockButton = (tool) => {
     const Icon = tool.icon;
-    const isActive = activeToolId === tool.id;
+    const isActive =
+      activeToolId === tool.id ||
+      (tool.id === "docx-to-pdf" && activeToolId === "images-to-pdf");
     return (
       <motion.button
         key={tool.id}
@@ -28,13 +30,13 @@ export default function FloatingDock({
         onClick={() => onSelectTool(tool.id)}
         aria-pressed={isActive}
         aria-label={tool.title}
-        whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+        whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
         whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
         transition={{ type: "spring", stiffness: 450, damping: 30 }}
-        className={`relative inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:px-3.5 ${
+        className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-full px-2 py-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] ${
           isActive
-            ? "text-white"
-            : "text-ink-secondary hover:text-ink"
+            ? "text-[#141413] dark:text-[#F4F2ED]"
+            : "text-[#5C5A55] hover:text-[#141413] dark:text-[#A6A29A] dark:hover:text-[#F4F2ED]"
         }`}
       >
         {isActive && (
@@ -45,11 +47,15 @@ export default function FloatingDock({
                 ? { duration: 0 }
                 : { type: "spring", stiffness: 460, damping: 34 }
             }
-            className="absolute inset-0 rounded-full bg-signal shadow-sm"
+            className="absolute inset-0 rounded-full bg-[#EAE6DF] dark:bg-[#2A2825]"
           />
         )}
-        <Icon size={16} weight={isActive ? "bold" : "regular"} className="relative z-10 shrink-0" />
-        <span className="relative z-10 hidden sm:inline">{tool.shortTitle}</span>
+        <Icon
+          size={24}
+          weight={isActive ? "bold" : "regular"}
+          className={`relative z-10 shrink-0 ${isActive ? "text-[#D93829]" : ""}`}
+        />
+        <span className="relative z-10 leading-none">{tool.shortTitle}</span>
       </motion.button>
     );
   };
@@ -68,34 +74,43 @@ export default function FloatingDock({
           : { duration: 0.16, ease: "easeIn" }
       }
       style={{
-        paddingBottom: "max(16px, env(safe-area-inset-bottom))",
+        paddingBottom: "max(18px, env(safe-area-inset-bottom))",
       }}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3"
     >
-      <div className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-hairline bg-floating/95 p-1.5 shadow-floating backdrop-blur-md">
-        {/* Desktop items */}
-        <div className="hidden items-center gap-0.5 md:flex">
+      {/* Desktop 6-item dock (~620px x ~78px) / Mobile 5-item dock */}
+      <div className="pointer-events-auto w-full max-w-[366px] rounded-full border border-black/[0.08] bg-white px-3 py-1.5 shadow-floating dark:border-[#2E2C29] dark:bg-[#1C1B19] md:w-[min(620px,calc(100vw-32px))] md:max-w-[620px]">
+        {/* Desktop 6 equally distributed tools */}
+        <div className="hidden min-h-[64px] grid-cols-6 items-center gap-1 md:grid">
           {desktopTools.map(renderDockButton)}
+          <motion.button
+            type="button"
+            onClick={onOpenMore}
+            aria-label="All 15 tools"
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+            className="flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-full px-2 py-2 text-[11px] font-medium text-[#5C5A55] transition-colors hover:bg-[#F4F2ED] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] dark:text-[#A6A29A] dark:hover:bg-[#262522] dark:hover:text-[#F4F2ED]"
+          >
+            <DotsThree size={24} weight="bold" />
+            <span className="leading-none">More</span>
+          </motion.button>
         </div>
 
-        {/* Mobile items */}
-        <div className="flex items-center gap-0.5 md:hidden">
+        {/* Mobile 5 equally distributed tools */}
+        <div className="grid min-h-[60px] grid-cols-5 items-center gap-0.5 md:hidden">
           {mobileTools.map(renderDockButton)}
+          <motion.button
+            type="button"
+            onClick={onOpenMore}
+            aria-label="All 15 tools"
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+            className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[11px] font-medium text-[#5C5A55] transition-colors hover:bg-[#F4F2ED] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] dark:text-[#A6A29A] dark:hover:bg-[#262522] dark:hover:text-[#F4F2ED]"
+          >
+            <DotsThree size={24} weight="bold" />
+            <span className="leading-none">More</span>
+          </motion.button>
         </div>
-
-        <span aria-hidden="true" className="mx-1 h-5 w-px bg-hairline" />
-
-        <motion.button
-          type="button"
-          onClick={onOpenMore}
-          aria-label="All 15 tools"
-          whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-chip hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:px-3.5"
-        >
-          <DotsThree size={18} weight="bold" />
-          <span>More</span>
-        </motion.button>
       </div>
     </motion.nav>
   );
