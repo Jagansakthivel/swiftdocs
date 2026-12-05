@@ -9,6 +9,11 @@ import EmptyStudio from "./components/EmptyStudio";
 import DocumentCanvas from "./components/DocumentCanvas";
 import CompressionInspector from "./components/CompressionInspector";
 import ImagesToPdfStudio from "./components/tools/ImagesToPdfStudio";
+import MergePdfStudio from "./components/tools/MergePdfStudio";
+import SplitPdfStudio from "./components/tools/SplitPdfStudio";
+import ReorderPdfStudio from "./components/tools/ReorderPdfStudio";
+import DocxToPdfStudio from "./components/tools/DocxToPdfStudio";
+import PdfToImagesStudio from "./components/tools/PdfToImagesStudio";
 import FloatingDock from "./components/FloatingDock";
 import ToolDrawer from "./components/ToolDrawer";
 import CommandPalette from "./components/CommandPalette";
@@ -163,14 +168,40 @@ function StudioWorkspace() {
   const isCompressStudioMode =
     activeToolId === "pdf-compress" && isPdfActive;
   const isImagesToPdfMode = activeToolId === "images-to-pdf";
-  const isCompressEmptyMode =
-    activeToolId === "pdf-compress" && !isPdfActive;
+  const isMergeMode = activeToolId === "pdf-merge";
+  const isSplitMode = activeToolId === "pdf-split" && isPdfActive;
+  const isReorderMode = activeToolId === "pdf-reorder" && isPdfActive;
+  const isDocxMode = activeToolId === "docx-to-pdf";
+  const isPdfToImagesMode = activeToolId === "pdf-to-images" && isPdfActive;
+
+  const isPdfToolEmptyMode =
+    !isPdfActive &&
+    ["pdf-compress", "pdf-split", "pdf-reorder", "pdf-to-images"].includes(
+      activeToolId
+    );
+
+  const isMigratedStudioMode =
+    isCompressStudioMode ||
+    isImagesToPdfMode ||
+    isMergeMode ||
+    isSplitMode ||
+    isReorderMode ||
+    isDocxMode ||
+    isPdfToImagesMode;
+
   const showPdfCanvas =
     isPdfActive && (!activeToolId || isCompressStudioMode);
 
   // Slide floating dock down when mobile contextual sheet is open
   const hideDockForMobileSheet =
-    isMobile && (isCompressStudioMode || (isImagesToPdfMode && stagedFiles.length > 0));
+    isMobile &&
+    (isCompressStudioMode ||
+      isSplitMode ||
+      isReorderMode ||
+      isPdfToImagesMode ||
+      (isImagesToPdfMode && stagedFiles.length > 0) ||
+      (isMergeMode && stagedFiles.length > 0) ||
+      (isDocxMode && stagedFiles.length > 0));
 
   return (
     <StagedFilesContext.Provider
@@ -194,13 +225,13 @@ function StudioWorkspace() {
         )}
 
         <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-          {/* Empty Studio (F1 / M1) — also handles pdf-compress when no PDF is loaded yet */}
-          {((!selectedTool && !activeDocument) || isCompressEmptyMode) && (
+          {/* Empty Studio (F1 / M1) — also handles PDF-only studio tools when no PDF is loaded yet */}
+          {((!selectedTool && !activeDocument) || isPdfToolEmptyMode) && (
             <EmptyStudio
               isDraggingGlobal={isDraggingGlobal}
               error={error}
               onFilesSelected={(files) =>
-                ingestFiles(files, { autoRoute: !isCompressEmptyMode })
+                ingestFiles(files, { autoRoute: !isPdfToolEmptyMode })
               }
             />
           )}
@@ -208,6 +239,41 @@ function StudioWorkspace() {
           {/* T05: Images to PDF Spatial Studio */}
           {isImagesToPdfMode && (
             <ImagesToPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T02: Merge PDF Spatial Studio */}
+          {isMergeMode && (
+            <MergePdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T03: Split & Extract Spatial Studio */}
+          {isSplitMode && (
+            <SplitPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T08: Reorder & Rotate Spatial Studio */}
+          {isReorderMode && (
+            <ReorderPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T04: DOCX <-> PDF Spatial Studio */}
+          {isDocxMode && (
+            <DocxToPdfStudio
+              onCloseMobileSheet={() => setActiveToolId(null)}
+            />
+          )}
+
+          {/* T07: PDF to Images Spatial Studio */}
+          {isPdfToImagesMode && (
+            <PdfToImagesStudio
               onCloseMobileSheet={() => setActiveToolId(null)}
             />
           )}
@@ -289,12 +355,11 @@ function StudioWorkspace() {
             </div>
           )}
 
-          {/* Remaining Utilities (Batches 2-4) */}
+          {/* Remaining Utilities (Batches 3-4) */}
           {selectedTool &&
             ActiveToolComponent &&
-            !isCompressStudioMode &&
-            !isCompressEmptyMode &&
-            !isImagesToPdfMode && (
+            !isMigratedStudioMode &&
+            !isPdfToolEmptyMode && (
             <div className="flex-1 overflow-y-auto px-4 pb-28 pt-2 sm:px-6">
               <div className="mx-auto w-full max-w-5xl">
                 <div className="mb-4 flex items-center justify-between gap-3">
