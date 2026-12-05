@@ -1,21 +1,63 @@
 :root {
-  --bg-canvas: #F4F2ED;
-  --bg-mat: #E6E3DC;
-  --bg-surface: #FAF9F6;
-  --border-hairline: #DCD8D0;
-  --text-primary: #181715;
-  --text-muted: #635F59;
-  --accent-signal: #D9381E;
-  --accent-signal-hover: #B82B14;
+  /* Spatial Paper Studio — Light Theme */
+  --bg-desk: #EDEAE4;
+  --bg-paper: #FCFBF9;
+  --bg-floating: #FFFFFF;
+  --bg-chip: #F4F2ED;
+  --border-chip: rgba(0, 0, 0, 0.08);
+  --border-hairline: rgba(0, 0, 0, 0.08);
+
+  --text-primary: #141413;
+  --text-secondary: #5C5A55;
+  --text-attribution: #6E6B64;
+
+  --accent-signal: #D93829;
+  --accent-signal-hover: #BF2F21;
+  --accent-savings: #1A8F3C;
+
+  /* Backward-compatible aliases for existing 15 tools */
+  --bg-canvas: var(--bg-desk);
+  --bg-mat: #E4E0D8;
+  --bg-surface: var(--bg-floating);
+  --text-muted: var(--text-secondary);
+
+  /* Realistic ambient paper & floating elevation */
+  --shadow-paper:
+    0 1px 2px rgba(20, 20, 19, 0.05),
+    0 8px 24px -4px rgba(20, 20, 19, 0.09),
+    0 24px 48px -12px rgba(20, 20, 19, 0.08);
+  --shadow-floating:
+    0 2px 6px rgba(20, 20, 19, 0.06),
+    0 12px 32px -4px rgba(20, 20, 19, 0.12);
 }
 
 .dark {
-  --bg-canvas: #141312;
-  --bg-mat: #0D0C0B;
-  --bg-surface: #1E1D1B;
+  /* Spatial Paper Studio — Dark Theme */
+  --bg-desk: #121110;
+  --bg-paper: #FCFBF9;
+  --bg-floating: #1C1B19;
+  --bg-chip: #262522;
+  --border-chip: #363430;
   --border-hairline: #2E2C29;
-  --text-primary: #EDEAE4;
-  --text-muted: #969188;
-  --accent-signal: #F05D43;
-  --accent-signal-hover: #FF7259;
+
+  --text-primary: #F4F2ED;
+  --text-secondary: #A6A29A;
+  --text-attribution: #8E8B84;
+
+  --accent-signal: #D93829;
+  --accent-signal-hover: #E54839;
+  --accent-savings: #34C759;
+
+  /* Backward-compatible aliases for existing 15 tools */
+  --bg-canvas: var(--bg-desk);
+  --bg-mat: #171614;
+  --bg-surface: var(--bg-floating);
+  --text-muted: var(--text-secondary);
+
+  --shadow-paper:
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 16px 36px -6px rgba(0, 0, 0, 0.55);
+  --shadow-floating:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 18px 40px -6px rgba(0, 0, 0, 0.65);
 }
