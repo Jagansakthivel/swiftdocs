@@ -1,4 +1,4 @@
-import { TOOLS } from "../data/tools";
+import { getToolById } from "../data/tools";
 import { useDocumentSession } from "../context/DocumentSessionContext";
 
 /**
@@ -17,7 +17,7 @@ export default function SessionChainBar({ files, targets = [] }) {
       </div>
       <div className="flex flex-wrap items-center gap-[8px]">
         {targets.map((toolId) => {
-          const tool = TOOLS.find((t) => t.id === toolId);
+          const tool = getToolById(toolId);
           if (!tool) return null;
           const Icon = tool.icon;
           return (

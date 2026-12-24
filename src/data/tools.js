@@ -16,22 +16,25 @@ import {
   TextAa,
 } from "@phosphor-icons/react";
 
-import PdfCompressor from "../tools/PdfCompressor";
-import PhotoCompressor from "../tools/PhotoCompressor";
-import PdfMerger from "../tools/PdfMerger";
-import PdfSplitter from "../tools/PdfSplitter";
-import PdfOrganizer from "../tools/PdfOrganizer";
-import PdfSigner from "../tools/PdfSigner";
-import PdfFlattener from "../tools/PdfFlattener";
-import PdfUnlocker from "../tools/PdfUnlocker";
-import PdfProtector from "../tools/PdfProtector";
-import PdfRenamer from "../tools/PdfRenamer";
-import DocxToPdf from "../tools/DocxToPdf";
-import ImagesToPdf from "../tools/ImagesToPdf";
-import PdfToImages from "../tools/PdfToImages";
-import PhotoConverter from "../tools/PhotoConverter";
-import PdfWatermark from "../tools/PdfWatermark";
+import CompressionInspector from "../components/CompressionInspector";
+import MergePdfStudio from "../components/tools/MergePdfStudio";
+import SplitPdfStudio from "../components/tools/SplitPdfStudio";
+import DocxToPdfStudio from "../components/tools/DocxToPdfStudio";
+import ImagesToPdfStudio from "../components/tools/ImagesToPdfStudio";
+import PhotoCompressorStudio from "../components/tools/PhotoCompressorStudio";
+import PdfToImagesStudio from "../components/tools/PdfToImagesStudio";
+import ReorderPdfStudio from "../components/tools/ReorderPdfStudio";
+import ResizeConvertStudio from "../components/tools/ResizeConvertStudio";
+import SignPdfStudio from "../components/tools/SignPdfStudio";
+import FlattenScrubStudio from "../components/tools/FlattenScrubStudio";
+import UnlockPdfStudio from "../components/tools/UnlockPdfStudio";
+import ProtectPdfStudio from "../components/tools/ProtectPdfStudio";
+import WatermarkPdfStudio from "../components/tools/WatermarkPdfStudio";
+import BatchRenamerStudio from "../components/tools/BatchRenamerStudio";
 
+// Register each tool once with the component actually used by the workspace.
+// "pdf-canvas" hosts an inspector beside the shared PDF preview; "studio"
+// renders a standalone studio; "utility" is a framed, file-optional tool.
 export const TOOLS = [
   {
     id: "pdf-compress",
@@ -42,7 +45,10 @@ export const TOOLS = [
       "Reduce heavy PDF file sizes with Light, Balanced, or Extreme presets while preserving text sharpness.",
     accepts: [".pdf"],
     icon: FileArrowDown,
-    component: PdfCompressor,
+    component: CompressionInspector,
+    workspace: "pdf-canvas",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-merge",
@@ -53,7 +59,9 @@ export const TOOLS = [
       "Combine multiple PDF documents into one file and reorder individual pages visually.",
     accepts: [".pdf"],
     icon: ArrowsMerge,
-    component: PdfMerger,
+    component: MergePdfStudio,
+    workspace: "studio",
+    mobileDock: "with-files",
   },
   {
     id: "pdf-split",
@@ -64,7 +72,10 @@ export const TOOLS = [
       "Extract specific page ranges or burst every page into separate downloadable PDFs.",
     accepts: [".pdf"],
     icon: Scissors,
-    component: PdfSplitter,
+    component: SplitPdfStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "docx-to-pdf",
@@ -75,7 +86,9 @@ export const TOOLS = [
       "Convert Word documents to clean A4 PDFs or pull editable text out of existing PDFs.",
     accepts: [".docx", ".pdf"],
     icon: ArrowsLeftRight,
-    component: DocxToPdf,
+    component: DocxToPdfStudio,
+    workspace: "studio",
+    mobileDock: "with-files",
   },
   {
     id: "images-to-pdf",
@@ -86,7 +99,9 @@ export const TOOLS = [
       "Assemble JPG, PNG, or WebP scans into a multi-page PDF with custom margins.",
     accepts: [".jpg", ".jpeg", ".png", ".webp"],
     icon: Images,
-    component: ImagesToPdf,
+    component: ImagesToPdfStudio,
+    workspace: "studio",
+    mobileDock: "with-files",
   },
   {
     id: "photo-compress",
@@ -97,7 +112,9 @@ export const TOOLS = [
       "Shrink JPG, PNG, or WebP files by quality percentage or target an exact KB size limit.",
     accepts: [".jpg", ".jpeg", ".png", ".webp"],
     icon: ImageSquare,
-    component: PhotoCompressor,
+    component: PhotoCompressorStudio,
+    workspace: "studio",
+    mobileDock: "with-files",
   },
   {
     id: "pdf-to-images",
@@ -108,7 +125,10 @@ export const TOOLS = [
       "Render PDF pages into high-DPI JPG, PNG, or WebP images individually or as a ZIP.",
     accepts: [".pdf"],
     icon: FileImage,
-    component: PdfToImages,
+    component: PdfToImagesStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-reorder",
@@ -119,7 +139,10 @@ export const TOOLS = [
       "Drag and drop thumbnails to reorder, rotate, duplicate, or delete PDF pages visually.",
     accepts: [".pdf"],
     icon: ListNumbers,
-    component: PdfOrganizer,
+    component: ReorderPdfStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "photo-convert",
@@ -130,7 +153,9 @@ export const TOOLS = [
       "Convert between WebP, PNG, and JPG or scale photos to exact pixel dimensions.",
     accepts: [".jpg", ".jpeg", ".png", ".webp"],
     icon: Resize,
-    component: PhotoConverter,
+    component: ResizeConvertStudio,
+    workspace: "studio",
+    mobileDock: "with-files",
   },
   {
     id: "pdf-sign",
@@ -141,7 +166,10 @@ export const TOOLS = [
       "Draw, type, or upload your signature and stamp it onto any page locally.",
     accepts: [".pdf"],
     icon: Signature,
-    component: PdfSigner,
+    component: SignPdfStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-flatten",
@@ -152,7 +180,10 @@ export const TOOLS = [
       "Lock fillable form fields permanently and strip hidden author metadata.",
     accepts: [".pdf"],
     icon: Stamp,
-    component: PdfFlattener,
+    component: FlattenScrubStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-unlock",
@@ -163,7 +194,10 @@ export const TOOLS = [
       "Remove password protection and printing or copying restrictions from a PDF.",
     accepts: [".pdf"],
     icon: LockOpen,
-    component: PdfUnlocker,
+    component: UnlockPdfStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-protect",
@@ -174,7 +208,10 @@ export const TOOLS = [
       "Encrypt a PDF with a password so it cannot be opened without authorization.",
     accepts: [".pdf"],
     icon: LockKey,
-    component: PdfProtector,
+    component: ProtectPdfStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-watermark",
@@ -185,7 +222,10 @@ export const TOOLS = [
       "Stamp diagonal text watermarks and automatic page numbers across every page of a PDF.",
     accepts: [".pdf"],
     icon: TextAa,
-    component: PdfWatermark,
+    component: WatermarkPdfStudio,
+    workspace: "studio",
+    mobileDock: "when-active",
+    requiredExtension: "pdf",
   },
   {
     id: "pdf-rename",
@@ -196,9 +236,17 @@ export const TOOLS = [
       "Rename dozens of PDFs, docs, or images at once with custom prefixes and export as ZIP.",
     accepts: ["*"],
     icon: Textbox,
-    component: PdfRenamer,
+    component: BatchRenamerStudio,
+    workspace: "studio",
+    mobileDock: "with-files",
   },
 ];
+
+const toolsById = new Map(TOOLS.map((tool) => [tool.id, tool]));
+
+export function getToolById(id) {
+  return toolsById.get(id) ?? null;
+}
 
 export const TOOL_CATEGORIES = [
   { id: "all", label: "All Tools" },

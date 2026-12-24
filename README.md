@@ -85,6 +85,36 @@ npm run preview
 
 ---
 
+## Extending the tool registry
+
+SwiftDocs 3.0's foundation keeps the existing Spatial Paper Studio and browser-local processing. Each entry in `src/data/tools.js` registers its metadata, icon, actual renderer and workspace policy. The tool drawer, command palette, URL hash navigation and workspace use the same registry.
+
+To add a tool, import its React component and register a unique, stable ID, title, short title, description, category, accepted extensions (an empty array for text-only tools), and these rendering properties:
+
+| Field | Purpose |
+| --- | --- |
+| `component` | Actual React component to render |
+| `workspace` | `studio` for a standalone canvas/inspector, `pdf-canvas` for an inspector beside the shared PDF preview, or `utility` for a framed standalone utility |
+| `requiredExtension` | Optional document prerequisite, without a dot (e.g. `pdf`); omit when the tool handles intake itself or requires no file |
+| `mobileDock` | `when-active` hides the mobile dock when the tool workspace opens, `with-files` hides it when session files are staged, or `never` keeps it visible |
+
+A new tool using an existing workspace type does **not** require a new rendering condition in `App.jsx`. For a new category, add it to `TOOL_CATEGORIES`; dock shortcuts remain opt-in. The current eager component imports keep the existing offline/PWA loading model. Tool-specific file auto-routing remains in the document session.
+
+### Regression tests
+
+The unit tests verify workspace and dock policy. The browser tests use generated files against the production build and exercise all 15 original tool IDs at desktop and mobile sizes, navigation/search, PDF merge output and image-to-PDF → compression chaining.
+
+```bash
+npm test
+# Browser tests require Node.js 20+ and Chromium installed by Playwright:
+npx playwright install chromium
+npm run test:e2e
+```
+
+Set `CHROMIUM_EXECUTABLE` to a compatible local Chromium executable if needed. On Linux, Playwright may also require system browser dependencies (`npx playwright install-deps chromium`).
+
+---
+
 ## License
 
 MIT © [Jagan](https://github.com/Jagansakthivel)

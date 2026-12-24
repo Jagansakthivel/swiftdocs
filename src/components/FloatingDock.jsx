@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { DotsThree } from "@phosphor-icons/react";
-import { TOOLS, DESKTOP_DOCK_IDS, MOBILE_DOCK_IDS } from "../data/tools";
+import { TOOLS, getToolById, DESKTOP_DOCK_IDS, MOBILE_DOCK_IDS } from "../data/tools";
 
 export default function FloatingDock({
   activeToolId,
@@ -11,11 +11,11 @@ export default function FloatingDock({
   const shouldReduceMotion = useReducedMotion();
 
   const desktopTools = DESKTOP_DOCK_IDS.map((id) =>
-    TOOLS.find((t) => t.id === id)
+    getToolById(id)
   ).filter(Boolean);
 
   const mobileTools = MOBILE_DOCK_IDS.map((id) =>
-    TOOLS.find((t) => t.id === id)
+    getToolById(id)
   ).filter(Boolean);
 
   const renderDockButton = (tool) => {
@@ -86,7 +86,7 @@ export default function FloatingDock({
           <motion.button
             type="button"
             onClick={onOpenMore}
-            aria-label="All 15 tools"
+            aria-label={`All ${TOOLS.length} tools`}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
             className="flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-full px-2 py-2 text-[11px] font-medium text-[#5C5A55] transition-colors hover:bg-[#F4F2ED] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] dark:text-[#A6A29A] dark:hover:bg-[#262522] dark:hover:text-[#F4F2ED]"
@@ -102,7 +102,7 @@ export default function FloatingDock({
           <motion.button
             type="button"
             onClick={onOpenMore}
-            aria-label="All 15 tools"
+            aria-label={`All ${TOOLS.length} tools`}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
             className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-full px-1 py-1.5 text-[11px] font-medium text-[#5C5A55] transition-colors hover:bg-[#F4F2ED] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] dark:text-[#A6A29A] dark:hover:bg-[#262522] dark:hover:text-[#F4F2ED]"
