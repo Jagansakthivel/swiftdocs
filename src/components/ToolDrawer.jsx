@@ -58,7 +58,7 @@ export default function ToolDrawer({
           className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="All document tools"
+          aria-label="All studio tools"
         >
           {/* Restrained Backdrop (no excessive blur) */}
           <motion.div
@@ -125,7 +125,7 @@ export default function ToolDrawer({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search 15 tools..."
+                  placeholder={`Search ${TOOLS.length} tools...`}
                   className="h-11 w-full rounded-[12px] border border-black/[0.08] bg-[#F4F2ED] pl-10 pr-4 text-sm text-[#141413] placeholder:text-[#6E6B64] focus:border-[#D93829] focus:outline-none dark:border-[#363430] dark:bg-[#262522] dark:text-[#F4F2ED] dark:placeholder:text-[#8E8B84] dark:focus:border-[#D93829]"
                 />
               </div>

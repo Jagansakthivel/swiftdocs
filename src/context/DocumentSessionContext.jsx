@@ -6,7 +6,7 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { TOOLS } from "../data/tools";
+import { getToolById } from "../data/tools";
 
 const LARGE_FILE_THRESHOLD_BYTES = 50 * 1024 * 1024; // 50 MB
 
@@ -43,7 +43,7 @@ export function DocumentSessionProvider({ children }) {
   const [selectedPages, setSelectedPages] = useState([]);
   const [activeToolId, setActiveToolIdState] = useState(() => {
     const hashId = window.location.hash.replace(/^#/, "");
-    return TOOLS.some((t) => t.id === hashId) ? hashId : null;
+    return getToolById(hashId) ? hashId : null;
   });
   const [operationParams, setOperationParams] = useState({});
   const [output, setOutputState] = useState(null);
@@ -99,7 +99,7 @@ export function DocumentSessionProvider({ children }) {
   useEffect(() => {
     const handleHashChange = () => {
       const hashId = window.location.hash.replace(/^#/, "");
-      setActiveToolIdState(TOOLS.some((t) => t.id === hashId) ? hashId : null);
+      setActiveToolIdState(getToolById(hashId) ? hashId : null);
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
